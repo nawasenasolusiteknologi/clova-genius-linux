@@ -177,6 +177,10 @@ func main() {
 			fmt.Fprintln(os.Stderr, "DITOLAK: fresh memerlukan -ssid (Wi-Fi 2.4 GHz).")
 			os.Exit(2)
 		}
+		if isPlaceholderSSID(userCfg.WiFiSSID) {
+			fmt.Fprintf(os.Stderr, "DITOLAK: %q itu teks contoh, bukan nama Wi-Fi. Ganti -ssid dengan nama Wi-Fi 2.4 GHz aslimu, misalnya -ssid \"WiFiRumah\".\n", userCfg.WiFiSSID)
+			os.Exit(2)
+		}
 		if userCfg.WiFiPassword == "" {
 			fmt.Print("Password Wi-Fi (tidak ditampilkan): ")
 			pw, err := term.ReadPassword(int(os.Stdin.Fd()))
@@ -262,4 +266,14 @@ func confirmPhrase(phrase string) bool {
 	fmt.Printf("Ketik %s untuk melanjutkan: ", phrase)
 	line, err := bufio.NewReader(os.Stdin).ReadString('\n')
 	return err == nil && strings.TrimSpace(line) == phrase
+}
+
+// isPlaceholderSSID catches example text copied verbatim from the docs, so a
+// unit never gets configured for a Wi-Fi network that does not exist.
+func isPlaceholderSSID(ssid string) bool {
+	switch strings.ToLower(strings.TrimSpace(ssid)) {
+	case "ssid-aslimu", "ssid-2.4ghz-kamu", "ssid-kamu", "nama-wifi-kamu", "wifirumah":
+		return true
+	}
+	return false
 }
