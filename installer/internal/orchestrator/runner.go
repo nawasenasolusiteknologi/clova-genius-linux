@@ -289,12 +289,12 @@ func Run(ctx context.Context, opts JobOptions, cb Callbacks) error {
 	// configure, and ssh-access stay locked in this build entirely.
 	switch opts.Mode {
 	case ModeTestRAMBootOnly, ModeBackupOnly:
-	case ModeFreshInstall, ModeRestoreBackup:
+	case ModeFreshInstall, ModeRestoreBackup, ModeConfigureOnly:
 		if !opts.WriteConfirmed {
 			return fmt.Errorf("mode tulis NAND memerlukan konfirmasi ketik eksplisit dari CLI")
 		}
 	default:
-		return fmt.Errorf("mode operasi ini dikunci di build ini (update/configure/ssh-access belum dibuka)")
+		return fmt.Errorf("mode operasi ini dikunci di build ini (update/ssh-access belum dibuka)")
 	}
 	if opts.Mode == ModeFreshInstall {
 		if err := sshflash.ValidateFresh(opts.UserCfg); err != nil {

@@ -71,6 +71,7 @@ func main() {
 	sshKey := flag.String("ssh-key", "", "Path SSH private key (untuk -action lan-status)")
 	wake := flag.String("wake", "", "Wake word: alexa | jarvis")
 	sshPub := flag.String("ssh-pubkey", "", "Path public key Ed25519 (.pub) untuk mengaktifkan SSH setelah fresh")
+	devicePlane := flag.String("device-plane-url", "", "URL WebSocket Device Plane untuk action configure, mis. wss://contoh/device/ws")
 	flag.Parse()
 
 	baseDir := resolveBaseDir()
@@ -100,8 +101,8 @@ func main() {
 		fmt.Println("Catatan: detect hanya membaca sysfs. Untuk test-ramboot/backup jalankan dengan sudo (atau pasang udev rule).")
 		return
 	}
-	if *action == "update" || *action == "configure" || *action == "ssh-access" {
-		fmt.Fprintf(os.Stderr, "DITOLAK: aksi %q dikunci di build ini. Yang diizinkan: detect, test-ramboot, backup, fresh-dryrun, restore-dryrun, fresh, restore.\n", *action)
+	if *action == "update" || *action == "ssh-access" {
+		fmt.Fprintf(os.Stderr, "DITOLAK: aksi %q dikunci di build ini. Yang diizinkan: detect, test-ramboot, backup, fresh-dryrun, restore-dryrun, fresh, restore, configure.\n", *action)
 		os.Exit(2)
 	}
 	if *action == "fresh-dryrun" {
@@ -171,7 +172,7 @@ func main() {
 		dir = filepath.Join(baseDir, "backups")
 	}
 	writeConfirmed := false
-	userCfg := sshflash.UserConfig{WiFiSSID: *ssid, WiFiPassword: *pass, WakeWord: *wake}
+	userCfg := sshflash.UserConfig{WiFiSSID: *ssid, WiFiPassword: *pass, WakeWord: *wake, DevicePlaneWSURL: *devicePlane}
 	if *action == "fresh" {
 		if userCfg.WiFiSSID == "" {
 			fmt.Fprintln(os.Stderr, "DITOLAK: fresh memerlukan -ssid (Wi-Fi 2.4 GHz).")
@@ -214,6 +215,16 @@ func main() {
 		}
 		writeConfirmed = true
 	}
+	if *action == "configure" {
+		fmt.Println("Configure menulis ulang /etc/xiaozhi/config.json lewat USB RAM boot, tanpa reflash.")
+		fmt.Println("Wi-Fi hanya diubah bila -ssid diisi; kosong berarti Wi-Fi sekarang dipertahankan.")
+		fmt.Printf("Device Plane URL: %s | SSID baru: %q\n", *devicePlane, *ssid)
+		if !confirmPhrase("CONFIGURE-CLOVA") {
+			fmt.Fprintln(os.Stderr, "Dibatalkan: frasa konfirmasi tidak cocok. Tidak ada yang ditulis.")
+			os.Exit(2)
+		}
+		writeConfirmed = true
+	}
 	if *action == "restore" {
 		if *bakDir == "" {
 			fmt.Fprintln(os.Stderr, "DITOLAK: restore memerlukan -backup-dir folder backup unit ini.")
@@ -238,6 +249,8 @@ func main() {
 		mode = orchestrator.ModeFreshInstall
 	case "restore":
 		mode = orchestrator.ModeRestoreBackup
+	case "configure":
+		mode = orchestrator.ModeConfigureOnly
 	default:
 		fmt.Fprintf(os.Stderr, "Aksi tidak dikenal: %s\n", *action)
 		os.Exit(2)
