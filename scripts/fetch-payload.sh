@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Unduh payload RAM-boot (DTB + kernel + initrd) dari rilis resmi
-# bapul-droid/clova-genius RC6.1, verifikasi SHA256 ZIP dan tiap file,
-# lalu letakkan di firmware/. File firmware flashing (fresh121.gz, delta
-# klien) sengaja TIDAK diambil: build ini tahap aman, tanpa flash.
+# Unduh payload lengkap dari rilis resmi bapul-droid/clova-genius RC6.1,
+# verifikasi SHA256 ZIP dan tiap file, lalu letakkan di firmware/.
+# Payload fresh (fresh121.gz, delta klien) ikut diambil untuk fresh-dryrun
+# lokal; mode flash tetap dikunci di binary tahap aman ini.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -27,11 +27,8 @@ unzip -o -q "$CACHE/$ZIP_NAME" '*/firmware/*' -d "$CACHE/extract"
 SRC="$(find "$CACHE/extract" -type d -name firmware | head -n 1)"
 [ -n "$SRC" ] || { echo "folder firmware tidak ditemukan di ZIP" >&2; exit 1; }
 
-for f in clova-128m-final.dtb vmlinuz-6.12.32-current-meson64 initrd-clova-installer.cpio.gz; do
-  cp "$SRC/$f" "firmware/$f"
-done
-grep -E 'clova-128m-final\.dtb|vmlinuz|initrd' "$SRC/SHA256SUMS.txt" > firmware/SHA256SUMS.txt
+cp "$SRC"/* firmware/
 
 echo "[fetch] Memverifikasi SHA256 payload..."
 (cd firmware && sha256sum -c SHA256SUMS.txt)
-echo "[fetch] OK: firmware/ siap (DTB + kernel + initrd RAM-boot saja)."
+echo "[fetch] OK: firmware/ siap (payload RC6.1 lengkap, terverifikasi SHA256)."

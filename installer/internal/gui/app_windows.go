@@ -4,6 +4,7 @@ package gui
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -16,6 +17,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
+	"clova-xiaozhi-installer/internal/edition"
 	"clova-xiaozhi-installer/internal/landiscover"
 	"clova-xiaozhi-installer/internal/orchestrator"
 	"clova-xiaozhi-installer/internal/sshflash"
@@ -60,10 +62,22 @@ var (
 	procSHGetPathFromIDListW = modShell32.NewProc("SHGetPathFromIDListW")
 	procCoTaskMemFree        = modOle32.NewProc("CoTaskMemFree")
 	procGetOpenFileNameW     = modComdlg32.NewProc("GetOpenFileNameW")
+	procShellExecuteW        = modShell32.NewProc("ShellExecuteW")
+	procOpenClipboard        = modUser32.NewProc("OpenClipboard")
+	procEmptyClipboard       = modUser32.NewProc("EmptyClipboard")
+	procSetClipboardData     = modUser32.NewProc("SetClipboardData")
+	procCloseClipboard       = modUser32.NewProc("CloseClipboard")
+	procGlobalAlloc          = modKernel32.NewProc("GlobalAlloc")
+	procGlobalLock           = modKernel32.NewProc("GlobalLock")
+	procGlobalUnlock         = modKernel32.NewProc("GlobalUnlock")
+	procRtlMoveMemory        = modKernel32.NewProc("RtlMoveMemory")
+	procDestroyWindow        = modUser32.NewProc("DestroyWindow")
+	procGetWindowRect        = modUser32.NewProc("GetWindowRect")
 )
 
 const (
 	wsOverlapped  = 0x00000000
+	wsPopup       = 0x80000000
 	wsCaption     = 0x00C00000
 	wsSysMenu     = 0x00080000
 	wsMinimizeBox = 0x00020000
@@ -82,6 +96,11 @@ const (
 	bsGroupBox        = 0x00000007
 	bsAutoRadioButton = 0x00000009
 
+	cbsDropDownList = 0x00000003
+	cbAddString     = 0x0143
+	cbSetCurSel     = 0x014E
+	cbGetCurSel     = 0x0147
+
 	esAutoHScroll = 0x0080
 	esPassword    = 0x0020
 	esMultiline   = 0x0004
@@ -89,6 +108,7 @@ const (
 	esReadOnly    = 0x0800
 
 	wmDestroy        = 0x0002
+	wmClose          = 0x0010
 	wmSetFont        = 0x0030
 	wmCommand        = 0x0111
 	wmTimer          = 0x0113
@@ -106,12 +126,13 @@ const (
 	pbmSetRange32 = 0x0406
 	pbmSetPos     = 0x0402
 
-	swShow        = 5
-	colorBtnFace  = 15
-	transparentBk = 1
-	idcArrow      = 32512
-	smCxScreen    = 0
-	smCyScreen    = 1
+	swShow           = 5
+	swShowNoActivate = 4
+	colorBtnFace     = 15
+	transparentBk    = 1
+	idcArrow         = 32512
+	smCxScreen       = 0
+	smCyScreen       = 1
 
 	mbOK           = 0x00000000
 	mbYesNo        = 0x00000004
@@ -122,6 +143,11 @@ const (
 	idYes          = 6
 
 	timerUSB = 1
+
+	cfUnicodeText  = 13
+	gmemMoveable   = 0x0002
+	swShowNormal   = 1
+	xiaozhiSiteURL = "https://xiaozhi.me"
 )
 
 // Control IDs
@@ -135,14 +161,18 @@ const (
 	idRadConfig   = 1012
 	idRadRest     = 1013
 	idRadTestRAM  = 1014
+	idRadSSH      = 1015
 	idChkSSH      = 1020
 	idBtnSSHKey   = 1021
 	idBtnBakDir   = 1022
 	idChkMandBk   = 1023
 	idBtnStart    = 1030
+	idBtnCancel   = 1031
 	idBtnLANScan  = 1040
 	idBtnLANKey   = 1041
 	idBtnLANCheck = 1042
+	idBtnCopyCode = 1043
+	idBtnOpenSite = 1044
 )
 
 type wndClassExW struct {
@@ -161,6 +191,8 @@ type wndClassExW struct {
 }
 
 type point struct{ x, y int32 }
+
+type rect struct{ left, top, right, bottom int32 }
 
 type msgStruct struct {
 	hwnd    uintptr
@@ -214,21 +246,31 @@ type openFileNameW struct {
 }
 
 type uiEvent struct {
-	logLine    string
-	hasProg    bool
-	progStage  string
-	progPct    int
-	progDetail string
-	setLANIP   string
-	infoTitle  string
-	infoBody   string
-	hasDone    bool
-	quietDone  bool
-	doneErr    error
-	doneMode   orchestrator.OperationMode
+	logLine      string
+	hasProg      bool
+	progStage    string
+	progPct      int
+	progDetail   string
+	phase        orchestrator.Phase
+	setLANIP     string
+	setActCode   string
+	setActStat   string
+	setProg      string
+	infoTitle    string
+	infoBody     string
+	hasDone      bool
+	quietDone    bool
+	doneErr      error
+	doneMode     orchestrator.OperationMode
+	doneMAC      string
+	doneIdentity string
+	// doneFP is the device's SSH host key fingerprint, shown in the SSH Access
+	// success dialog so the operator can compare it on first connection.
+	doneFP string
 }
 
 type installerUI struct {
+	report  *supportReport
 	baseDir string
 	hwnd    uintptr
 	hInst   uintptr
@@ -236,41 +278,59 @@ type installerUI struct {
 	hBold   uintptr
 	hMono   uintptr
 
-	lblUSB      uintptr
-	btnDriver   uintptr
-	btnTestRAM  uintptr
-	btnBackup   uintptr
-	btnGuide    uintptr
-	radFresh    uintptr
-	radUpdate   uintptr
-	radConfig   uintptr
-	radRestore  uintptr
-	radTestRAM  uintptr
-	edtSSID     uintptr
-	edtPass     uintptr
-	edtDevName  uintptr
-	edtOTA      uintptr
-	edtPlaneWS  uintptr
-	chkSSH      uintptr
-	edtSSHKey   uintptr
-	btnSSHKey   uintptr
-	edtBakDir   uintptr
-	btnBakDir   uintptr
-	chkMandBak  uintptr
-	edtLANIP    uintptr
-	btnLANScan  uintptr
-	edtLANKey   uintptr
-	btnLANKey   uintptr
-	btnLANCheck uintptr
-	btnStart    uintptr
-	lblProgress uintptr
-	progBar     uintptr
-	edtLog      uintptr
+	lblUSB       uintptr
+	btnDriver    uintptr
+	btnTestRAM   uintptr
+	btnBackup    uintptr
+	btnGuide     uintptr
+	radFresh     uintptr
+	radUpdate    uintptr
+	radConfig    uintptr
+	radRestore   uintptr
+	radTestRAM   uintptr
+	radSSH       uintptr
+	edtSSID      uintptr
+	edtPass      uintptr
+	edtDevName   uintptr
+	edtOTA       uintptr
+	cboWake      uintptr
+	edtPlaneWS   uintptr
+	chkSSH       uintptr
+	edtSSHKey    uintptr
+	btnSSHKey    uintptr
+	edtBakDir    uintptr
+	btnBakDir    uintptr
+	chkMandBak   uintptr
+	edtLANIP     uintptr
+	btnLANScan   uintptr
+	edtLANKey    uintptr
+	btnLANKey    uintptr
+	btnLANCheck  uintptr
+	lblActStatus uintptr
+	edtActCode   uintptr
+	btnCopyCode  uintptr
+	btnOpenSite  uintptr
+	btnStart     uintptr
+	btnCancel    uintptr
+	lblProgress  uintptr
+	progBar      uintptr
+	edtLog       uintptr
 
 	mu      sync.Mutex
 	running bool
 	events  []uiEvent
 	lastUSB string
+	// ctxCancel aborts the running job. The USB capture phase waits up to 120 s
+	// for a device that may never be plugged in, so the operator needs a way out
+	// that does not mean closing the window. Cleared when the job ends.
+	ctxCancel context.CancelFunc
+	// capturePopup is the modeless USB instruction window, 0 when it is down.
+	capturePopup uintptr
+	// pendingDriverInstall defers a WinUSB driver install until the running job
+	// has released the device. See installDriver.
+	pendingDriverInstall bool
+	usbTarget            SessionLANTarget
+	knownLANHost         KnownLANHost
 }
 
 var activeUI *installerUI
@@ -290,7 +350,10 @@ func RunGUI(baseDir string) error {
 	hInst, _, _ := procGetModuleHandleW.Call(0)
 	hCursor, _, _ := procLoadCursorW.Call(0, idcArrow)
 
+	report := newReport()
+	defer report.close()
 	ui := &installerUI{
+		report:  report,
 		baseDir: baseDir,
 		hInst:   hInst,
 	}
@@ -309,7 +372,24 @@ func RunGUI(baseDir string) error {
 		return fmt.Errorf("RegisterClassExW gagal: %w", err)
 	}
 
-	const winW, winH = 810, 836
+	// The USB instruction popup gets its own class and its own message handler.
+	// It must be modeless: the installer keeps polling SetupAPI underneath it,
+	// so it cannot be a MessageBox, which would block the very thread that
+	// catches the 3-second U-Boot window.
+	popupClass := u16("ClovaUsbCapturePopupWnd")
+	pc := wndClassExW{
+		cbSize:        uint32(unsafe.Sizeof(wndClassExW{})),
+		lpfnWndProc:   syscall.NewCallback(popupWndProc),
+		hInstance:     hInst,
+		hCursor:       hCursor,
+		hbrBackground: colorBtnFace + 1,
+		lpszClassName: popupClass,
+	}
+	if r, _, err := procRegisterClassExW.Call(uintptr(unsafe.Pointer(&pc))); r == 0 {
+		return fmt.Errorf("RegisterClassExW (popup) gagal: %w", err)
+	}
+
+	const winW, winH = 810, 908
 	scrW, _, _ := procGetSystemMetrics.Call(smCxScreen)
 	scrH, _, _ := procGetSystemMetrics.Call(smCyScreen)
 	x := int32(0)
@@ -324,7 +404,7 @@ func RunGUI(baseDir string) error {
 	hwnd, _, err := procCreateWindowExW.Call(
 		0,
 		uintptr(unsafe.Pointer(className)),
-		uintptr(unsafe.Pointer(u16("Clova Xiaozhi Edition v1.0 — Windows 64-bit Installer"))),
+		uintptr(unsafe.Pointer(u16(edition.Name+" — Windows 64-bit Installer"))),
 		wsOverlapped|wsCaption|wsSysMenu|wsMinimizeBox|wsVisible,
 		uintptr(x), uintptr(y), winW, winH,
 		0, 0, hInst, 0,
@@ -382,7 +462,7 @@ func (ui *installerUI) createControls() {
 	ui.hMono = ui.makeFont("Consolas", -13, 400)
 
 	// Header
-	ui.addCtrl(0, "STATIC", "Clova Xiaozhi Edition v1.0 — Installer Windows 10/11 64-bit", 0, 16, 10, 750, 24, 0, ui.hBold)
+	ui.addCtrl(0, "STATIC", edition.Name+" — Installer Windows 10/11 64-bit", 0, 16, 10, 750, 24, 0, ui.hBold)
 	ui.addCtrl(0, "STATIC", "Default Xiaozhi/Tenclass (xiaozhi.me) • Bluetooth EQ Terkunci • Tanpa WSL/Linux • Bootloader mtd0/2/3 Dilindungi", 0, 16, 36, 750, 20, 0, ui.hFont)
 
 	// Section 1: USB Status & Driver
@@ -394,78 +474,111 @@ func (ui *installerUI) createControls() {
 	ui.btnGuide = ui.addCtrl(0, "BUTTON", "Panduan Aktivasi xiaozhi.me && MCP", bsPushButton|wsTabStop, 531, 112, 232, 26, idBtnGuide, ui.hFont)
 
 	// Section 2: Mode Operasi
-	ui.addCtrl(0, "BUTTON", " 2. Pilih Mode Operasi ", bsGroupBox, 16, 154, 762, 136, 0, ui.hFont)
+	ui.addCtrl(0, "BUTTON", " 2. Pilih Mode Operasi ", bsGroupBox, 16, 154, 762, 158, 0, ui.hFont)
 	ui.radTestRAM = ui.addCtrl(0, "BUTTON", "Test RAM Boot Only — Uji WinUSB + RNDIS + SSH + Hardware AXG (TANPA menulis NAND)", bsAutoRadioButton|wsGroup|wsTabStop, 30, 176, 735, 20, idRadTestRAM, ui.hFont)
-	ui.radFresh = ui.addCtrl(0, "BUTTON", "Fresh Install Clova Xiaozhi Edition v1.0 (Backup Wajib SHA256 + Flash mtd1 + Config Wi-Fi)", bsAutoRadioButton|wsTabStop, 30, 198, 735, 20, idRadFresh, ui.hFont)
+	ui.radFresh = ui.addCtrl(0, "BUTTON", "Fresh Install (firmware pabrik saja, backup lengkap otomatis + validasi unit)", bsAutoRadioButton|wsTabStop, 30, 198, 735, 20, idRadFresh, ui.hFont)
 	ui.radUpdate = ui.addCtrl(0, "BUTTON", "Update Firmware (Checkpoint Wajib Firmware && Config + Update mtd1, Pengaturan Utuh)", bsAutoRadioButton|wsTabStop, 30, 220, 735, 20, idRadUpdate, ui.hFont)
 	ui.radConfig = ui.addCtrl(0, "BUTTON", "Konfigurasi Wi-Fi, Xiaozhi && Integrasi Opsional Saja (Tanpa reflash firmware)", bsAutoRadioButton|wsTabStop, 30, 242, 735, 20, idRadConfig, ui.hFont)
-	ui.radRestore = ui.addCtrl(0, "BUTTON", "Restore Original Firmware (Kembalikan mtd1 dari folder backup terverifikasi SHA256)", bsAutoRadioButton|wsTabStop, 30, 264, 735, 20, idRadRest, ui.hFont)
-	procSendMessageW.Call(ui.radFresh, bmSetCheck, bstChecked, 0)
+	ui.radSSH = ui.addCtrl(0, "BUTTON", "Configure SSH Access (tambah/ganti/cabut kunci SSH via USB RAM — tanpa reflash, tanpa mengubah Wi-Fi/Xiaozhi)", bsAutoRadioButton|wsTabStop, 30, 264, 735, 20, idRadSSH, ui.hFont)
+	ui.radRestore = ui.addCtrl(0, "BUTTON", "Restore Original Firmware (Kembalikan mtd1 dari folder backup terverifikasi SHA256)", bsAutoRadioButton|wsTabStop, 30, 286, 735, 20, idRadRest, ui.hFont)
+
+	procSendMessageW.Call(ui.radTestRAM, bmSetCheck, bstChecked, 0)
 
 	// Section 3: Konfigurasi Pengguna
-	ui.addCtrl(0, "BUTTON", " 3. Konfigurasi Wi-Fi, Xiaozhi, Integrasi Opsional && Backup ", bsGroupBox, 16, 298, 762, 194, 0, ui.hFont)
+	ui.addCtrl(0, "BUTTON", " 3. Konfigurasi Wi-Fi, Xiaozhi, Integrasi Opsional && Backup ", bsGroupBox, 16, 320, 762, 224, 0, ui.hFont)
 
 	// Row 1: Wi-Fi
-	ui.addCtrl(0, "STATIC", "Wi-Fi SSID (2.4 GHz):", 0, 30, 324, 130, 20, 0, ui.hFont)
-	ui.edtSSID = ui.addCtrl(wsExClientEdge, "EDIT", "", esAutoHScroll|wsTabStop, 165, 320, 210, 24, 0, ui.hFont)
-	ui.addCtrl(0, "STATIC", "Password Wi-Fi:", 0, 390, 324, 110, 20, 0, ui.hFont)
-	ui.edtPass = ui.addCtrl(wsExClientEdge, "EDIT", "", esAutoHScroll|esPassword|wsTabStop, 505, 320, 258, 24, 0, ui.hFont)
+	ui.addCtrl(0, "STATIC", "Wi-Fi SSID (2.4 GHz):", 0, 30, 346, 130, 20, 0, ui.hFont)
+	ui.edtSSID = ui.addCtrl(wsExClientEdge, "EDIT", "", esAutoHScroll|wsTabStop, 165, 342, 210, 24, 0, ui.hFont)
+	ui.addCtrl(0, "STATIC", "Password Wi-Fi:", 0, 390, 346, 110, 20, 0, ui.hFont)
+	ui.edtPass = ui.addCtrl(wsExClientEdge, "EDIT", "", esAutoHScroll|esPassword|wsTabStop, 505, 342, 258, 24, 0, ui.hFont)
 
 	// Row 2: Device Name & OTA URL
-	ui.addCtrl(0, "STATIC", "Nama Perangkat:", 0, 30, 354, 130, 20, 0, ui.hFont)
-	ui.edtDevName = ui.addCtrl(wsExClientEdge, "EDIT", "clova-on-plus", esAutoHScroll|wsTabStop, 165, 350, 210, 24, 0, ui.hFont)
-	ui.addCtrl(0, "STATIC", "OTA URL:", 0, 390, 354, 110, 20, 0, ui.hFont)
-	ui.edtOTA = ui.addCtrl(wsExClientEdge, "EDIT", sshflash.DefaultOTAURL, esAutoHScroll|wsTabStop, 505, 350, 258, 24, 0, ui.hFont)
+	ui.addCtrl(0, "STATIC", "Nama Perangkat:", 0, 30, 376, 130, 20, 0, ui.hFont)
+	ui.edtDevName = ui.addCtrl(wsExClientEdge, "EDIT", "clova-on-plus", esAutoHScroll|wsTabStop, 165, 372, 210, 24, 0, ui.hFont)
+	ui.addCtrl(0, "STATIC", "OTA URL:", 0, 390, 376, 110, 20, 0, ui.hFont)
+	ui.edtOTA = ui.addCtrl(wsExClientEdge, "EDIT", sshflash.DefaultOTAURL, esAutoHScroll|wsTabStop, 505, 372, 258, 24, 0, ui.hFont)
 
 	// Row 3: Optional Device Plane WS URL
-	ui.addCtrl(0, "STATIC", "Device Plane WS (Opsional):", 0, 30, 384, 175, 20, 0, ui.hFont)
-	ui.edtPlaneWS = ui.addCtrl(wsExClientEdge, "EDIT", "", esAutoHScroll|wsTabStop, 210, 380, 553, 24, 0, ui.hFont)
+	ui.addCtrl(0, "STATIC", "Device Plane WS (Opsional):", 0, 30, 406, 175, 20, 0, ui.hFont)
+	ui.edtPlaneWS = ui.addCtrl(wsExClientEdge, "EDIT", "", esAutoHScroll|wsTabStop, 210, 402, 553, 24, 0, ui.hFont)
 
-	// Row 4: Optional Maintenance SSH
-	ui.chkSSH = ui.addCtrl(0, "BUTTON", "Aktifkan SSH Maintenance (Key-Only)", bsAutoCheckBox|wsTabStop, 30, 412, 250, 22, idChkSSH, ui.hFont)
-	ui.edtSSHKey = ui.addCtrl(wsExClientEdge, "EDIT", "", esAutoHScroll|wsTabStop, 286, 410, 396, 24, 0, ui.hFont)
-	ui.btnSSHKey = ui.addCtrl(0, "BUTTON", "Pilih .pub", bsPushButton|wsTabStop, 688, 410, 75, 24, idBtnSSHKey, ui.hFont)
+	// Row 4: Wake word selection (only one model is active at a time)
+	ui.addCtrl(0, "STATIC", "Kata Pemicu (Wake Word):", 0, 30, 436, 175, 20, 0, ui.hFont)
+	ui.cboWake = ui.addCtrl(0, "COMBOBOX", "", cbsDropDownList|wsTabStop|wsVScroll, 210, 432, 180, 200, 0, ui.hFont)
+	for _, option := range sshflash.WakeWordOptions {
+		procSendMessageW.Call(ui.cboWake, cbAddString, 0, uintptr(unsafe.Pointer(u16(option.Label))))
+	}
+	procSendMessageW.Call(ui.cboWake, cbSetCurSel, 0, 0)
+	ui.addCtrl(0, "STATIC", "Hanya satu model aktif, tanpa reflash. Panggil \"Alexa\" atau \"Hey Jarvis\" sesuai pilihan.", 0, 398, 436, 365, 20, 0, ui.hFont)
+
+	// Row 5: Optional Maintenance SSH. The field is also the input for the
+	// dedicated "Configure SSH Access" mode; refreshSSHEnable decides when it
+	// is editable.
+	ui.chkSSH = ui.addCtrl(0, "BUTTON", "SSH Maintenance (Ed25519 .pub)", bsAutoCheckBox|wsTabStop, 30, 464, 250, 22, idChkSSH, ui.hFont)
+	ui.edtSSHKey = ui.addCtrl(wsExClientEdge, "EDIT", "", esAutoHScroll|wsTabStop, 286, 462, 396, 24, 0, ui.hFont)
+	ui.btnSSHKey = ui.addCtrl(0, "BUTTON", "Pilih .pub", bsPushButton|wsTabStop, 688, 462, 75, 24, idBtnSSHKey, ui.hFont)
 	procEnableWindow.Call(ui.edtSSHKey, 0)
 	procEnableWindow.Call(ui.btnSSHKey, 0)
 
-	// Row 5: Backup / Restore Directory
+	// Row 6: Backup / Restore Directory
 	defaultBak := filepath.Join(ui.baseDir, "backups")
-	ui.addCtrl(0, "STATIC", "Folder Backup / Restore:", 0, 30, 442, 160, 20, 0, ui.hFont)
-	ui.edtBakDir = ui.addCtrl(wsExClientEdge, "EDIT", defaultBak, esAutoHScroll|wsTabStop, 195, 438, 487, 24, 0, ui.hFont)
-	ui.btnBakDir = ui.addCtrl(0, "BUTTON", "Pilih...", bsPushButton|wsTabStop, 688, 438, 75, 24, idBtnBakDir, ui.hFont)
+	ui.addCtrl(0, "STATIC", "Folder Backup / Restore:", 0, 30, 494, 160, 20, 0, ui.hFont)
+	ui.edtBakDir = ui.addCtrl(wsExClientEdge, "EDIT", defaultBak, esAutoHScroll|wsTabStop, 195, 490, 487, 24, 0, ui.hFont)
+	ui.btnBakDir = ui.addCtrl(0, "BUTTON", "Pilih...", bsPushButton|wsTabStop, 688, 490, 75, 24, idBtnBakDir, ui.hFont)
 
-	// Row 6: Locked Backend-Enforced Mandatory Backup / Checkpoint Indicator (cannot be unchecked!)
-	ui.chkMandBak = ui.addCtrl(0, "BUTTON", "Backup Original / Checkpoint WAJIB (Terkunci di Backend — SHA256 diverifikasi sebelum flash)", bsAutoCheckBox, 30, 466, 730, 20, idChkMandBk, ui.hFont)
+	// Row 7: Locked Backend-Enforced Mandatory Backup / Checkpoint Indicator (cannot be unchecked!)
+	ui.chkMandBak = ui.addCtrl(0, "BUTTON", "Backup Original / Checkpoint WAJIB (Terkunci di Backend — SHA256 diverifikasi sebelum flash)", bsAutoCheckBox, 30, 518, 730, 20, idChkMandBk, ui.hFont)
 	procSendMessageW.Call(ui.chkMandBak, bmSetCheck, bstChecked, 0)
 	procEnableWindow.Call(ui.chkMandBak, 0)
 
 	// Section 4: Deteksi LAN, Status Runtime & Kode Aktivasi Xiaozhi (Pasca Reboot)
-	ui.addCtrl(0, "BUTTON", " 4. Deteksi Clova di LAN, Diagnostik SSH && Kode Aktivasi Xiaozhi ", bsGroupBox, 16, 498, 762, 58, 0, ui.hFont)
-	ui.addCtrl(0, "STATIC", "IP Clova:", 0, 28, 522, 56, 20, 0, ui.hFont)
-	ui.edtLANIP = ui.addCtrl(wsExClientEdge, "EDIT", "", esAutoHScroll|wsTabStop, 86, 518, 114, 24, 0, ui.hFont)
-	ui.btnLANScan = ui.addCtrl(0, "BUTTON", "Deteksi LAN", bsPushButton|wsTabStop, 206, 518, 86, 24, idBtnLANScan, ui.hFont)
-	ui.addCtrl(0, "STATIC", "Key SSH:", 0, 300, 522, 56, 20, 0, ui.hFont)
-	ui.edtLANKey = ui.addCtrl(wsExClientEdge, "EDIT", landiscover.DefaultSSHPrivateKeyPath(), esAutoHScroll|wsTabStop, 358, 518, 200, 24, 0, ui.hFont)
-	ui.btnLANKey = ui.addCtrl(0, "BUTTON", "Pilih", bsPushButton|wsTabStop, 562, 518, 48, 24, idBtnLANKey, ui.hFont)
-	ui.btnLANCheck = ui.addCtrl(0, "BUTTON", "Cek Status && Aktivasi", bsPushButton|wsTabStop, 616, 518, 148, 24, idBtnLANCheck, ui.hFont)
+	ui.addCtrl(0, "BUTTON", " 4. Deteksi Clova di LAN, Diagnostik SSH && Kode Aktivasi Xiaozhi ", bsGroupBox, 16, 550, 762, 92, 0, ui.hFont)
+	ui.addCtrl(0, "STATIC", "IP Clova:", 0, 28, 574, 56, 20, 0, ui.hFont)
+	ui.edtLANIP = ui.addCtrl(wsExClientEdge, "EDIT", "", esAutoHScroll|wsTabStop, 86, 570, 114, 24, 0, ui.hFont)
+	ui.btnLANScan = ui.addCtrl(0, "BUTTON", "Deteksi LAN", bsPushButton|wsTabStop, 206, 570, 86, 24, idBtnLANScan, ui.hFont)
+	ui.addCtrl(0, "STATIC", "Key SSH:", 0, 300, 574, 56, 20, 0, ui.hFont)
+	ui.edtLANKey = ui.addCtrl(wsExClientEdge, "EDIT", landiscover.DefaultSSHPrivateKeyPath(), esAutoHScroll|wsTabStop, 358, 570, 200, 24, 0, ui.hFont)
+	ui.btnLANKey = ui.addCtrl(0, "BUTTON", "Pilih", bsPushButton|wsTabStop, 562, 570, 48, 24, idBtnLANKey, ui.hFont)
+	ui.btnLANCheck = ui.addCtrl(0, "BUTTON", "Cek Status && Aktivasi", bsPushButton|wsTabStop, 616, 570, 148, 24, idBtnLANCheck, ui.hFont)
+
+	// Row 2: activation code, copy and xiaozhi.me shortcut (no speaker needed)
+	ui.addCtrl(0, "STATIC", "Status Aktivasi:", 0, 28, 604, 104, 20, 0, ui.hFont)
+	ui.lblActStatus = ui.addCtrl(0, "STATIC", "belum diperiksa", 0, 134, 604, 300, 20, 0, ui.hFont)
+	ui.addCtrl(0, "STATIC", "Kode:", 0, 440, 604, 40, 20, 0, ui.hFont)
+	ui.edtActCode = ui.addCtrl(wsExClientEdge, "EDIT", "", esAutoHScroll|esReadOnly, 484, 600, 86, 24, 0, ui.hFont)
+	ui.btnCopyCode = ui.addCtrl(0, "BUTTON", "Salin Kode", bsPushButton|wsTabStop, 574, 600, 90, 24, idBtnCopyCode, ui.hFont)
+	ui.btnOpenSite = ui.addCtrl(0, "BUTTON", "Buka xiaozhi.me", bsPushButton|wsTabStop, 668, 600, 94, 24, idBtnOpenSite, ui.hFont)
 
 	// Section 5: Action + Progress
-	ui.btnStart = ui.addCtrl(0, "BUTTON", "MULAI PROSES", bsDefPushButton|wsTabStop, 16, 564, 190, 34, idBtnStart, ui.hBold)
-	ui.lblProgress = ui.addCtrl(0, "STATIC", "Siap. Disarankan jalankan 'Test RAM Boot Only' terlebih dahulu (tanpa tulis NAND).", 0, 218, 562, 560, 18, 0, ui.hFont)
-	ui.progBar = ui.addCtrl(0, "msctls_progress32", "", 0, 218, 582, 560, 18, 0, 0)
+	ui.btnStart = ui.addCtrl(0, "BUTTON", "MULAI PROSES", bsDefPushButton|wsTabStop, 16, 648, 150, 34, idBtnStart, ui.hBold)
+	ui.btnCancel = ui.addCtrl(0, "BUTTON", "BATAL", bsPushButton|wsTabStop, 172, 648, 110, 34, idBtnCancel, ui.hFont)
+	procEnableWindow.Call(ui.btnCancel, 0)
+	ui.lblProgress = ui.addCtrl(0, "STATIC", "Siap. Disarankan jalankan 'Test RAM Boot Only' terlebih dahulu (tanpa tulis NAND).", 0, 294, 646, 484, 18, 0, ui.hFont)
+	ui.progBar = ui.addCtrl(0, "msctls_progress32", "", 0, 294, 666, 484, 18, 0, 0)
 	procSendMessageW.Call(ui.progBar, pbmSetRange32, 0, 100)
 	procSendMessageW.Call(ui.progBar, pbmSetPos, 0, 0)
 
 	// Section 6: Live Log
-	ui.addCtrl(0, "STATIC", "Log Instalasi && Diagnostik Real-Time:", 0, 16, 608, 280, 18, 0, ui.hFont)
-	ui.edtLog = ui.addCtrl(wsExClientEdge, "EDIT", "", esMultiline|esAutoVScroll|esReadOnly|wsVScroll|wsBorder, 16, 628, 762, 160, 0, ui.hMono)
+	ui.addCtrl(0, "STATIC", "Log Instalasi && Diagnostik Real-Time:", 0, 16, 694, 280, 18, 0, ui.hFont)
+	ui.edtLog = ui.addCtrl(wsExClientEdge, "EDIT", "", esMultiline|esAutoVScroll|esReadOnly|wsVScroll|wsBorder, 16, 714, 762, 170, 0, ui.hMono)
 
-	ui.appendLogLocal("Selamat datang di Clova Xiaozhi Edition v1.0 Windows 64-bit Installer.")
+	ui.appendLogLocal("Selamat datang di " + edition.Name + " Windows 64-bit Installer.")
+	ui.appendLogLocal(ui.report.hint())
 	ui.appendLogLocal("Catatan Penting:")
 	ui.appendLogLocal("  1) Gunakan kabel USB-A ke micro-USB/USB-C (hindari kabel USB C-to-C langsung).")
 	ui.appendLogLocal("  2) Masuk mode U-Boot: cabut power Clova, colok kabel USB data langsung ke PC tanpa menekan tombol.")
 	ui.appendLogLocal("  3) Jika driver WinUSB belum terpasang pada 1B8E:C003, klik 'Install Driver USB (WinUSB)'.")
 	ui.appendLogLocal("  4) Bootloader & partisi mtd0/mtd2/mtd3 TIDAK PERNAH disentuh; hanya partisi mtd1 ('system').")
+}
+
+// selectedWakeWord maps the combo box selection onto a shipped wake word model.
+func selectedWakeWord(hwnd uintptr) string {
+	idx, _, _ := procSendMessageW.Call(hwnd, cbGetCurSel, 0, 0)
+	if int32(idx) < 0 || int(idx) >= len(sshflash.WakeWordOptions) {
+		return sshflash.DefaultWakeWord
+	}
+	return sshflash.WakeWordOptions[idx].Name
 }
 
 func getText(hwnd uintptr) string {
@@ -483,7 +596,22 @@ func isChecked(hwnd uintptr) bool {
 	return r == bstChecked
 }
 
+// refreshSSHEnable decides whether the public key field is editable. It is the
+// input for the SSH Maintenance checkbox *and* for the dedicated Configure SSH
+// Access mode, so it must be live in either case. Leaving it disabled when the
+// SSH-only mode is selected would make an empty field the only possible input,
+// and an empty field means revoke.
+func (ui *installerUI) refreshSSHEnable() {
+	en := uintptr(0)
+	if isChecked(ui.chkSSH) || isChecked(ui.radSSH) {
+		en = 1
+	}
+	procEnableWindow.Call(ui.edtSSHKey, en)
+	procEnableWindow.Call(ui.btnSSHKey, en)
+}
+
 func (ui *installerUI) appendLogLocal(line string) {
+	ui.report.event(line)
 	ts := time.Now().Format("15:04:05")
 	msg := fmt.Sprintf("[%s] %s\r\n", ts, line)
 	n, _, _ := procGetWindowTextLengthW.Call(ui.edtLog)
@@ -505,39 +633,141 @@ func (ui *installerUI) flushEvents() {
 	ui.events = nil
 	ui.mu.Unlock()
 
+	// A driver install requested while a job was running waits until the job has
+	// released the device; run it after this batch, never inside it.
+	var driverPending bool
+
 	for _, ev := range evs {
 		if ev.logLine != "" {
 			ui.appendLogLocal(ev.logLine)
 		}
+		if ev.phase != 0 {
+			// The popup and the cancel button follow what the job is doing, not
+			// how far along the progress bar happens to be.
+			switch ev.phase {
+			case orchestrator.PhaseWaitingUSB:
+				ui.showCapturePopup()
+			default:
+				ui.hideCapturePopup()
+			}
+			// Only the point of no return disables cancel; everything before it
+			// is abortable, including the wait itself.
+			cancelEn := uintptr(1)
+			if ev.phase == orchestrator.PhaseCritical {
+				cancelEn = 0
+			}
+			procEnableWindow.Call(ui.btnCancel, cancelEn)
+		}
 		if ev.setLANIP != "" {
 			procSetWindowTextW.Call(ui.edtLANIP, uintptr(unsafe.Pointer(u16(ev.setLANIP))))
+		}
+		if ev.setActCode != "" {
+			procSetWindowTextW.Call(ui.edtActCode, uintptr(unsafe.Pointer(u16(ev.setActCode))))
+		}
+		if ev.setActStat != "" {
+			procSetWindowTextW.Call(ui.lblActStatus, uintptr(unsafe.Pointer(u16(ev.setActStat))))
+		}
+		if ev.setProg != "" {
+			procSetWindowTextW.Call(ui.lblProgress, uintptr(unsafe.Pointer(u16(ev.setProg))))
 		}
 		if ev.infoTitle != "" && ev.infoBody != "" {
 			procMessageBoxW.Call(ui.hwnd, uintptr(unsafe.Pointer(u16(ev.infoBody))),
 				uintptr(unsafe.Pointer(u16(ev.infoTitle))), mbOK|mbIconInfo)
 		}
 		if ev.hasProg {
+			ui.report.progress(ev.progStage, ev.progPct)
 			procSendMessageW.Call(ui.progBar, pbmSetPos, uintptr(ev.progPct), 0)
 			txt := fmt.Sprintf("[%s] %d%% — %s", ev.progStage, ev.progPct, ev.progDetail)
 			procSetWindowTextW.Call(ui.lblProgress, uintptr(unsafe.Pointer(u16(txt))))
 		}
 		if ev.hasDone {
+			ui.report.done(ev.doneErr)
+			ui.appendLogLocal(ui.report.hint())
 			ui.setRunning(false)
-			if ev.doneErr != nil {
+			ui.hideCapturePopup()
+			ui.mu.Lock()
+			driverPending = driverPending || ui.pendingDriverInstall
+			ui.pendingDriverInstall = false
+			ui.mu.Unlock()
+			if ev.doneMAC != "" {
+				ui.mu.Lock()
+				ui.usbTarget = SessionLANTarget{Active: true, MAC: ev.doneMAC, IdentityDigest: ev.doneIdentity}
+				ui.mu.Unlock()
+				var rerr error
+				if ev.doneIdentity != "" {
+					rerr = landiscover.RememberDeviceIdentity(ev.doneIdentity, ev.doneMAC, "")
+				} else {
+					rerr = landiscover.RememberDevice(ev.doneMAC, "")
+				}
+				if rerr != nil {
+					ui.appendLogLocal("[LAN] Catatan perangkat target tidak dapat disimpan: " + rerr.Error())
+				} else if ev.doneIdentity != "" {
+					ui.appendLogLocal("[LAN] Identitas target USB tersimpan terikat mtd2 untuk pelacakan LAN: MAC " + ev.doneMAC)
+				} else {
+					ui.appendLogLocal("[LAN] Identitas target USB tersimpan untuk pelacakan LAN: MAC " + ev.doneMAC)
+				}
+			} else if ev.doneIdentity != "" {
+				ui.mu.Lock()
+				ui.usbTarget = SessionLANTarget{Active: true, MAC: "", IdentityDigest: ev.doneIdentity}
+				ui.mu.Unlock()
+			}
+			var nandErr *sshflash.NANDAuditError
+			switch {
+			case errors.Is(ev.doneErr, context.Canceled):
+				// The operator used BATAL, usually while waiting for a USB
+				// device. That is a normal outcome, not a failure to report.
+				ui.appendLogLocal("[BATAL] Dibatalkan oleh pengguna.")
+				procSetWindowTextW.Call(ui.lblProgress, uintptr(unsafe.Pointer(u16("Dibatalkan oleh pengguna — periksa log untuk tahap terakhir."))))
+			case ev.doneMode == orchestrator.ModeTestRAMBootOnly && errors.As(ev.doneErr, &nandErr):
+				// RAM Linux, RNDIS and SSH are up; only the NAND audit has a
+				// finding. Saying "gagal" here would misreport a healthy RAM
+				// session, so report what actually works and what is blocked.
+				ui.appendLogLocal("[NAND] " + nandErr.Error())
+				procSendMessageW.Call(ui.progBar, pbmSetPos, 100, 0)
+				procSetWindowTextW.Call(ui.lblProgress, uintptr(unsafe.Pointer(u16("RAM/USB siap — audit NAND belum lulus."))))
+				message := "RAM Linux, USB RNDIS, dan SSH siap.\n\n" + nandErr.Error() +
+					"\n\nTemuan ECC ini berasal dari isi NAND, bukan dari kegagalan RAM Boot." +
+					"\nOperasi tulis hanya diizinkan bila pola ECC ini terbukti historis" +
+					" pada folder backup yang dipilih; temuan baru tetap memblokir." +
+					"\nSesi RAM tetap dapat dipakai untuk diagnosis read-only."
+				procMessageBoxW.Call(ui.hwnd, uintptr(unsafe.Pointer(u16(message))),
+					uintptr(unsafe.Pointer(u16("RAM siap — audit NAND perlu diperiksa"))), mbOK|mbIconWarn)
+			case errors.As(ev.doneErr, &nandErr):
+				// A write was refused by the ECC audit. The protection stays, so
+				// the dialog must say which folder was searched and how to supply
+				// a verified baseline instead of leaving the operator stuck.
+				ui.appendLogLocal("[NAND] " + nandErr.Error())
+				if nandErr.ProofReason != "" {
+					ui.appendLogLocal("[NAND] " + nandErr.ProofReason)
+				}
+				procSetWindowTextW.Call(ui.lblProgress, uintptr(unsafe.Pointer(u16("Diblokir — audit NAND perlu backup historis."))))
+				procMessageBoxW.Call(ui.hwnd, uintptr(unsafe.Pointer(u16(nandErr.Guidance()))),
+					uintptr(unsafe.Pointer(u16("Operasi tulis diblokir oleh proteksi ECC NAND"))), mbOK|mbIconWarn)
+			case ev.doneErr != nil:
 				ui.appendLogLocal("ERROR: " + ev.doneErr.Error())
 				procSetWindowTextW.Call(ui.lblProgress, uintptr(unsafe.Pointer(u16("Gagal — lihat detail pada log instalasi."))))
-				procMessageBoxW.Call(ui.hwnd, uintptr(unsafe.Pointer(u16(ev.doneErr.Error()))),
+				procMessageBoxW.Call(ui.hwnd, uintptr(unsafe.Pointer(u16(ev.doneErr.Error()+"\n\n"+ui.report.hint()))),
 					uintptr(unsafe.Pointer(u16("Proses Gagal"))), mbOK|mbIconError)
-			} else if !ev.quietDone {
-				ui.showSuccessDialog(ev.doneMode)
+			case !ev.quietDone:
+				ui.showSuccessDialog(ev)
+				if rebootsDevice(ev.doneMode) {
+					ui.rediscoverAfterReboot(ev.doneMAC)
+				}
 			}
 		}
+	}
+
+	if driverPending {
+		ui.runDriverInstall()
 	}
 }
 
 func (ui *installerUI) setRunning(r bool) {
 	ui.mu.Lock()
 	ui.running = r
+	if !r {
+		ui.ctxCancel = nil
+	}
 	ui.mu.Unlock()
 	en := uintptr(1)
 	if r {
@@ -546,7 +776,15 @@ func (ui *installerUI) setRunning(r bool) {
 	procEnableWindow.Call(ui.btnStart, en)
 	procEnableWindow.Call(ui.btnTestRAM, en)
 	procEnableWindow.Call(ui.btnBackup, en)
-	procEnableWindow.Call(ui.btnDriver, en)
+	// btnDriver stays enabled: the USB capture phase tells the operator to click
+	// it when 1B8E:C003 shows up without WinUSB, so disabling it would leave the
+	// advice impossible to follow until the 120 s window expires.
+	// btnCancel is the reverse of the rest: only useful while a job runs.
+	cancelEn := uintptr(0)
+	if r {
+		cancelEn = 1
+	}
+	procEnableWindow.Call(ui.btnCancel, cancelEn)
 	procEnableWindow.Call(ui.btnLANScan, en)
 	procEnableWindow.Call(ui.btnLANCheck, en)
 	procEnableWindow.Call(ui.radTestRAM, en)
@@ -556,6 +794,91 @@ func (ui *installerUI) setRunning(r bool) {
 	procEnableWindow.Call(ui.radRestore, en)
 }
 
+// popupWndProc owns the modeless USB instruction window. It carries no
+// controls that post commands, so it only has to survive DefWindowProc and
+// release its handle when Windows closes it (Alt+F4, session end).
+func popupWndProc(hwnd uintptr, msg uint32, wParam, lParam uintptr) uintptr {
+	if msg == wmClose {
+		if ui := activeUI; ui != nil && ui.capturePopup == hwnd {
+			ui.capturePopup = 0
+		}
+		procDestroyWindow.Call(hwnd)
+		return 0
+	}
+	ret, _, _ := procDefWindowProcW.Call(hwnd, uintptr(msg), wParam, lParam)
+	return ret
+}
+
+const (
+	usbPopupW = 470
+	usbPopupH = 210
+)
+
+// showCapturePopup puts the standing "plug the device in now" instruction on
+// screen while the capture phase has nothing to talk to. It is modeless and
+// idempotent, and it is deliberately not closable by hand: it comes down when
+// U-Boot is captured or when the job ends, so a dismissed window can never
+// leave the operator without the instructions mid-wait.
+func (ui *installerUI) showCapturePopup() {
+	if ui.capturePopup != 0 {
+		return
+	}
+	body := "Installer sedang MENUNGGU perangkat Clova (U-Boot 1B8E:C003).\r\n\r\n" +
+		"1. Cabut adaptor daya Clova.\r\n" +
+		"2. Colokkan kabel USB data ke port USB-A PC, tanpa menekan tombol.\r\n" +
+		"3. Lepaskan tombol setelah Clova terdeteksi.\r\n\r\n" +
+		"Jendela ini menutup sendiri begitu U-Boot tertangkap.\r\n" +
+		"Gunakan kabel USB-A ke micro-USB/USB-C — hindari kabel C-to-C.\r\n" +
+		"Bila gagal: tekan BATAL, klik 'Install Driver WinUSB', lalu ulangi."
+
+	// Centre on the installer window rather than the desktop, and let the
+	// installer own the popup. GetWindowRect returns screen coordinates, so the
+	// popup lands on whichever monitor the installer is on, and an owned window
+	// is always drawn above its owner, travels with it, and is destroyed with
+	// it — no orphaned instruction window if the installer closes mid-wait.
+	var wr rect
+	if r, _, _ := procGetWindowRect.Call(ui.hwnd, uintptr(unsafe.Pointer(&wr))); r == 0 {
+		wr = rect{0, 0, usbPopupW, usbPopupH}
+	}
+	x := wr.left + ((wr.right-wr.left)-usbPopupW)/2
+	y := wr.top + ((wr.bottom-wr.top)-usbPopupH)/2
+
+	// No WS_SYSMENU: no close button, so the instruction cannot be dismissed
+	// into a state the operator has to recover from.
+	hwnd, _, _ := procCreateWindowExW.Call(
+		0,
+		uintptr(unsafe.Pointer(u16("ClovaUsbCapturePopupWnd"))),
+		uintptr(unsafe.Pointer(u16("Mode USB Boot Clova — COLOKKAN SEKARANG"))),
+		uintptr(wsPopup|wsCaption|wsBorder),
+		uintptr(x), uintptr(y), usbPopupW, usbPopupH,
+		ui.hwnd, 0, ui.hInst, 0,
+	)
+	if hwnd == 0 {
+		ui.appendLogLocal("ERROR: jendela instruksi USB tidak dapat dibuat.")
+		return
+	}
+	procCreateWindowExW.Call(
+		0,
+		uintptr(unsafe.Pointer(u16("STATIC"))),
+		uintptr(unsafe.Pointer(u16(body))),
+		uintptr(wsChild|wsVisible),
+		14, 10, usbPopupW-28, usbPopupH-40,
+		hwnd, 0, ui.hInst, 0,
+	)
+	// SW_SHOWNOACTIVATE: the main window keeps focus, so the operator's next
+	// action (plugging the cable in) is never competing with a focus grab.
+	procShowWindow.Call(hwnd, swShowNoActivate)
+	ui.capturePopup = hwnd
+}
+
+func (ui *installerUI) hideCapturePopup() {
+	if ui.capturePopup == 0 {
+		return
+	}
+	procDestroyWindow.Call(ui.capturePopup)
+	ui.capturePopup = 0
+}
+
 func (ui *installerUI) refreshUSBStatus() {
 	det := usb.DetectClovaDevices()
 	s := det.Summary()
@@ -563,6 +886,9 @@ func (ui *installerUI) refreshUSBStatus() {
 		ui.lastUSB = s
 		procSetWindowTextW.Call(ui.lblUSB, uintptr(unsafe.Pointer(u16("Status USB: "+s))))
 		ui.appendLogLocal("[USB] " + s)
+		if _, guidance := usb.DiagnoseBootMode(det, nil); guidance != "" && det.State != usb.StateDisconnected {
+			ui.appendLogLocal("[USB] " + guidance)
+		}
 	}
 }
 
@@ -576,10 +902,16 @@ func (ui *installerUI) selectedMode() orchestrator.OperationMode {
 	if isChecked(ui.radConfig) {
 		return orchestrator.ModeConfigureOnly
 	}
+	if isChecked(ui.radSSH) {
+		return orchestrator.ModeSSHAccess
+	}
 	if isChecked(ui.radRestore) {
 		return orchestrator.ModeRestoreBackup
 	}
-	return orchestrator.ModeFreshInstall
+	if isChecked(ui.radFresh) {
+		return orchestrator.ModeFreshInstall
+	}
+	return orchestrator.ModeTestRAMBootOnly
 }
 
 func (ui *installerUI) startJob(mode orchestrator.OperationMode) {
@@ -603,7 +935,7 @@ func (ui *installerUI) startJob(mode orchestrator.OperationMode) {
 	}
 
 	var pubKey string
-	if isChecked(ui.chkSSH) {
+	if isChecked(ui.chkSSH) && mode != orchestrator.ModeSSHAccess {
 		kp := strings.TrimSpace(getText(ui.edtSSHKey))
 		if kp == "" {
 			procMessageBoxW.Call(ui.hwnd,
@@ -621,6 +953,50 @@ func (ui *installerUI) startJob(mode orchestrator.OperationMode) {
 		pubKey = strings.TrimSpace(string(b))
 	}
 
+	// SSH-only mode: the key field is the whole input. Filled means enroll or
+	// replace, empty means revoke — and the confirmation below states which,
+	// because an empty field is otherwise an easy mistake to make.
+	if mode == orchestrator.ModeSSHAccess {
+		if kp := strings.TrimSpace(getText(ui.edtSSHKey)); kp != "" {
+			b, err := os.ReadFile(kp)
+			if err != nil {
+				procMessageBoxW.Call(ui.hwnd,
+					uintptr(unsafe.Pointer(u16("Gagal membaca file SSH public key: "+err.Error()))),
+					uintptr(unsafe.Pointer(u16("Error Public Key"))), mbOK|mbIconError)
+				return
+			}
+			pubKey = strings.TrimSpace(string(b))
+		}
+		if err := sshflash.ValidateSSHAccess(pubKey); err != nil {
+			procMessageBoxW.Call(ui.hwnd,
+				uintptr(unsafe.Pointer(u16(err.Error()))),
+				uintptr(unsafe.Pointer(u16("SSH Public Key Tidak Valid"))), mbOK|mbIconWarn)
+			return
+		}
+		var msg string
+		if pubKey == "" {
+			msg = "Kolom public key kosong, jadi proses ini akan MENCABUT akses SSH:\n\n" +
+				"• /root/.ssh/authorized_keys akan dihapus.\n" +
+				"• Flag /etc/xiaozhi/enable_ssh akan dimatikan.\n" +
+				"• Dropbear berhenti saat Clova menyala berikutnya.\n\n" +
+				"Wi-Fi, aktivasi Xiaozhi, dan berkas lain TIDAK diubah.\n\nLanjutkan mencabut akses SSH?"
+		} else {
+			msg = "Proses ini akan MENAMBAH / MENGGANTI kunci SSH pada unit ini:\n\n" +
+				"• Public key: " + sshflash.SSHPublicKeyFingerprint(pubKey) + "\n" +
+				"• Ditulis ke /root/.ssh/authorized_keys (0600, folder 0700).\n" +
+				"• Flag /etc/xiaozhi/enable_ssh dinyalakan.\n\n" +
+				"Tanpa reflash firmware. Wi-Fi, aktivasi Xiaozhi, dan berkas lain TIDAK diubah.\n" +
+				"Kunci lama (bila ada) akan diganti.\n\nLanjutkan?"
+		}
+		ans, _, _ := procMessageBoxW.Call(ui.hwnd,
+			uintptr(unsafe.Pointer(u16(msg))),
+			uintptr(unsafe.Pointer(u16("Konfirmasi Akses SSH"))),
+			mbYesNo|mbIconQuestion)
+		if ans != idYes {
+			return
+		}
+	}
+
 	// Confirm destructive/write operations clearly
 	if mode == orchestrator.ModeFreshInstall || mode == orchestrator.ModeRestoreBackup {
 		msg := "Lanjutkan proses penulisan partisi mtd1 ('system')?\n\n" +
@@ -635,46 +1011,106 @@ func (ui *installerUI) startJob(mode orchestrator.OperationMode) {
 		}
 	}
 
-	opts := orchestrator.JobOptions{
+	opts := BuildJobOptions(FormInputs{
 		Mode:             mode,
 		BaseDir:          ui.baseDir,
-		BackupDir:        bakDir,
-		RestoreBackupDir: bakDir,
-		UserCfg: sshflash.UserConfig{
-			WiFiSSID:         strings.TrimSpace(getText(ui.edtSSID)),
-			WiFiPassword:     getText(ui.edtPass),
-			OTAURL:           strings.TrimSpace(getText(ui.edtOTA)),
-			DeviceName:       strings.TrimSpace(getText(ui.edtDevName)),
-			DevicePlaneWSURL: strings.TrimSpace(getText(ui.edtPlaneWS)),
-			EnableSSH:        isChecked(ui.chkSSH),
-			SSHPublicKey:     pubKey,
-		},
-	}
+		BackupDirInput:   bakDir,
+		WiFiSSID:         getText(ui.edtSSID),
+		WiFiPassword:     getText(ui.edtPass),
+		OTAURL:           getText(ui.edtOTA),
+		DeviceName:       getText(ui.edtDevName),
+		WakeWord:         selectedWakeWord(ui.cboWake),
+		DevicePlaneWSURL: getText(ui.edtPlaneWS),
+		EnableSSH:        isChecked(ui.chkSSH),
+		SSHPublicKey:     pubKey,
+	})
+
+	ui.mu.Lock()
+	ui.usbTarget = SessionLANTarget{Active: true, MAC: ""}
+	ui.knownLANHost = KnownLANHost{}
+	ui.mu.Unlock()
+	procSetWindowTextW.Call(ui.edtLANIP, uintptr(unsafe.Pointer(u16(""))))
+	procSetWindowTextW.Call(ui.edtActCode, uintptr(unsafe.Pointer(u16(""))))
+	procSetWindowTextW.Call(ui.lblActStatus, uintptr(unsafe.Pointer(u16("belum diperiksa"))))
 
 	ui.setRunning(true)
 	procSendMessageW.Call(ui.progBar, pbmSetPos, 0, 0)
 	ui.appendLogLocal("========================================")
-	ui.appendLogLocal("Memulai proses Clova Xiaozhi Edition v1.0...")
+	ui.report.start(mode)
+	ui.appendLogLocal("Memulai proses " + edition.Name + "...")
+	ui.appendLogLocal("[USB] Target operasi NAND adalah perangkat USB RNDIS (192.168.77.1), terpisah dari deteksi LAN.")
+	ui.appendLogLocal("[INIT] Folder Backup / Restore aktif: " + opts.BackupDir)
+
+	ctx, cancel := context.WithCancel(context.Background())
+	ui.mu.Lock()
+	ui.ctxCancel = cancel
+	ui.mu.Unlock()
 
 	go func() {
-		err := orchestrator.Run(context.Background(), opts, orchestrator.Callbacks{
+		defer cancel()
+		var deviceMAC string
+		var deviceIdentity string
+		var fingerprint string
+		err := orchestrator.Run(ctx, opts, orchestrator.Callbacks{
 			Log: func(msg string) {
 				ui.postEvent(uiEvent{logLine: msg})
 			},
 			Progress: func(stage string, pct int, detail string) {
 				ui.postEvent(uiEvent{hasProg: true, progStage: stage, progPct: pct, progDetail: detail})
 			},
+			Device: func(mac string) {
+				deviceMAC = mac
+			},
+			DeviceIdentity: func(mtd2Digest string) {
+				deviceIdentity = mtd2Digest
+			},
+			LookupMACByIdentity: landiscover.LookupDeviceMACByIdentity,
+			SSHInfo: func(fp string) {
+				fingerprint = fp
+			},
+			Phase: func(p orchestrator.Phase) {
+				ui.postEvent(uiEvent{phase: p})
+			},
 		})
-		ui.postEvent(uiEvent{hasDone: true, doneErr: err, doneMode: mode})
+		ui.postEvent(uiEvent{hasDone: true, doneErr: err, doneMode: mode, doneMAC: deviceMAC, doneIdentity: deviceIdentity, doneFP: fingerprint})
 	}()
+}
+
+// installDriver runs the elevated WinUSB installer. It must never overlap a
+// running job: the capture loop enumerates and opens the same 1B8E:C003 device,
+// and swapping its driver underneath a live handle makes PnP fail. So a click
+// during a job stops the job first and installs once it has fully unwound.
+func (ui *installerUI) installDriver() {
+	ui.mu.Lock()
+	cancel := ui.ctxCancel
+	if cancel != nil {
+		ui.pendingDriverInstall = true
+	}
+	ui.mu.Unlock()
+
+	if cancel != nil {
+		ui.appendLogLocal("[DRIVER] Menghentikan proses dulu agar pemasangan driver tidak bentrok dengan handshake USB...")
+		cancel()
+		return
+	}
+	ui.runDriverInstall()
+}
+
+func (ui *installerUI) runDriverInstall() {
+	if err := usb.LaunchDriverInstaller(ui.baseDir, func(s string) { ui.appendLogLocal(s) }); err != nil {
+		ui.appendLogLocal("ERROR: " + err.Error())
+		procMessageBoxW.Call(ui.hwnd, uintptr(unsafe.Pointer(u16(err.Error()))),
+			uintptr(unsafe.Pointer(u16("Installer Driver USB"))), mbOK|mbIconWarn)
+	}
 }
 
 func (ui *installerUI) showGuideDialog() {
 	txt := "PANDUAN AKTIVASI XIAOZHI & MCP ENDPOINT\n\n" +
-		"1. Setelah Fresh Install selesai, cabut USB dari PC lalu nyalakan Clova dengan adaptor USB-C 5V biasa.\n" +
-		"2. Tunggu ~30 detik sampai terdengar bunyi siap (chime) dan LED berubah HIJAU.\n" +
-		"3. Ucapkan 'Alexa' atau tekan tombol O sekali — Clova akan membacakan kode aktivasi 6-digit.\n" +
+		"1. Setelah pembaruan selesai, cabut USB dari PC lalu nyalakan Clova dengan adaptor USB-C 5V biasa.\n" +
+		"2. Tunggu ~30 detik sampai terdengar bunyi siap (chime); Clova akan langsung MEMBACAKAN kode aktivasi 6-digit dengan suara Dewi.\n" +
+		"3. Bila kode terlewat: tekan tombol O sekali — Clova membacakan ulang kode aktivasi 6-digit (tanpa reboot).\n" +
 		"4. Buka https://xiaozhi.me -> login akun Xiaozhi Anda -> Add Device -> masukkan kode 6-digit.\n" +
+		"   Kode juga bisa dibaca otomatis lewat USB/LAN: pakai tombol 'Cek Status & Aktivasi', lalu 'Salin Kode'.\n" +
 		"5. Untuk MCP Endpoint (opsional): buka pengaturan Agent Clova Anda di xiaozhi.me -> MCP Endpoint -> hubungkan ke server MCP pilihan Anda.\n\n" +
 		"Kontrol Tombol Fisik Clova ON+:\n" +
 		"• O (tekan): Mulai bicara / barge-in   |   O (double-click): Stop media + dengar\n" +
@@ -685,26 +1121,43 @@ func (ui *installerUI) showGuideDialog() {
 		uintptr(unsafe.Pointer(u16("Panduan Aktivasi xiaozhi.me & MCP"))), mbOK|mbIconInfo)
 }
 
-func (ui *installerUI) showSuccessDialog(mode orchestrator.OperationMode) {
+func (ui *installerUI) showSuccessDialog(ev uiEvent) {
 	var msg string
-	switch mode {
+	switch ev.doneMode {
 	case orchestrator.ModeFreshInstall:
-		msg = "Fresh Install Clova Xiaozhi Edition v1.0 BERHASIL!\n\n" +
+		msg = "Fresh Install " + edition.Name + " BERHASIL!\n\n" +
 			"Langkah selanjutnya:\n" +
 			"1. Cabut Clova dari PC dan nyalakan dengan adaptor USB-C biasa.\n" +
-			"2. Tunggu ~30 detik sampai LED hijau & bunyi siap.\n" +
-			"3. Ucapkan 'Alexa' atau tekan tombol O untuk mendengar kode aktivasi 6-digit.\n" +
+			"2. Tunggu ~30 detik sampai LED hijau & bunyi siap; Clova langsung membacakan kode aktivasi 6-digit (suara Dewi).\n" +
+			"3. Bila terlewat, tekan tombol O untuk mendengar kode aktivasi 6-digit lagi.\n" +
 			"4. Aktivasi perangkat di https://xiaozhi.me dengan akun Anda sendiri."
 	case orchestrator.ModeUpdateKeepConfig:
 		msg = "Update Firmware BERHASIL!\n\nWi-Fi, aktivasi Xiaozhi, kunci SSH, dan pairing Bluetooth pengguna tetap utuh."
 	case orchestrator.ModeConfigureOnly:
 		msg = "Konfigurasi berhasil diperbarui! Clova sedang reboot dengan pengaturan baru."
+	case orchestrator.ModeSSHAccess:
+		msg = "Akses SSH berhasil diperbarui!\n\n" +
+			"Tidak ada reboot otomatis. Langkah selanjutnya:\n" +
+			"1. Cabut kabel USB dari PC.\n" +
+			"2. Cabut lalu colokkan kembali adaptor daya Clova (USB-C 5V).\n" +
+			"3. Tunggu ~30 detik sampai LED hijau (STANDBY).\n" +
+			"4. Hubungkan dari PC/HP di jaringan yang sama:\n" +
+			"   ssh -i <kunci-privat-Anda> root@<IP-Clova>\n\n"
+		if ev.doneFP != "" {
+			msg += "Sidik jari host key perangkat (SHA256):\n" + ev.doneFP + "\n\n" +
+				"Saat koneksi pertama SSH menampilkan sidik jari ini — nilainya harus SAMA PERSIS.\n" +
+				"Bila berbeda, JANGAN lanjutkan: bisa jadi itu bukan perangkat Anda."
+		} else {
+			msg += "Perangkat belum punya host key, jadi sidik jari baru bisa dicocokkan setelah Clova menyala\n" +
+				"(Dropbear membuatnya saat boot pertama). Bila muncul peringatan kunci baru, cocokkan\n" +
+				"MAC perangkat Anda terlebih dahulu sebelum menerima."
+		}
 	case orchestrator.ModeRestoreBackup:
 		msg = "Restore Original Firmware BERHASIL!\n\nPartisi mtd1 dikembalikan ke backup original Anda dan bootloader mtd0/2/3 tetap utuh."
 	case orchestrator.ModeBackupOnly:
 		msg = "Verifikasi Hardware & Backup Original BERHASIL!\n\nSimpan folder backup beserta SHA256SUMS.txt di tempat yang aman."
 	case orchestrator.ModeTestRAMBootOnly:
-		msg = "Test RAM Boot Only BERHASIL 100%!\n\n• WinUSB Bulk Transfer: OK\n• USB RNDIS & SSH 192.168.77.1:22: OK\n• Hardware AXG & layout mtd0..3: TERVERIFIKASI\n• Audit O_RDONLY mtd0..3: OK (0 byte ditulis ke NAND)\n\nClova siap untuk Backup & Fresh Install."
+		msg = "Test RAM Boot Only BERHASIL 100%!\n\n• WinUSB Bulk Transfer: OK\n• USB RNDIS & SSH 192.168.77.1:22: OK\n• Hardware AXG & layout mtd0..3: TERVERIFIKASI\n• Audit O_RDONLY mtd0..3: OK (0 byte ditulis ke NAND)\n\nPilih Fresh Install untuk firmware pabrik atau Update Firmware untuk Xiaozhi."
 	}
 	procMessageBoxW.Call(ui.hwnd, uintptr(unsafe.Pointer(u16(msg))),
 		uintptr(unsafe.Pointer(u16("Proses Selesai"))), mbOK|mbIconInfo)
@@ -723,37 +1176,117 @@ func (ui *installerUI) startLANScan() {
 	ui.appendLogLocal("[LAN] Memulai deteksi Clova ON+ di jaringan LAN...")
 
 	go func() {
-		hosts, err := landiscover.ScanLANForClova(context.Background(), func(s string) {
+		ui.mu.Lock()
+		scanTarget := ui.usbTarget
+		ui.mu.Unlock()
+		remembered := landiscover.LastDeviceMAC()
+		targetMAC := scanTarget.EffectiveTargetMAC(remembered)
+		hosts, err := landiscover.ScanLANForTarget(context.Background(), targetMAC, func(s string) {
 			ui.postEvent(uiEvent{logLine: s})
 		})
 		if err != nil {
 			ui.postEvent(uiEvent{hasDone: true, doneErr: err})
 			return
 		}
-		if len(hosts) == 0 {
-			ui.postEvent(uiEvent{logLine: "[LAN] Tidak ditemukan perangkat Clova ON+ di LAN."})
-			ui.postEvent(uiEvent{logLine: "[LAN] Kemungkinan: Clova belum tersambung ke Wi-Fi 2.4 GHz, atau SSH Maintenance belum diaktifkan."})
+		ui.mu.Lock()
+		target := ui.usbTarget
+		ui.mu.Unlock()
+		out := BuildLANScanOutcome(hosts, target, remembered)
+		if out.UpdatedKnownHost != nil {
+			ui.mu.Lock()
+			ui.knownLANHost = *out.UpdatedKnownHost
+			ui.mu.Unlock()
+		}
+		for _, l := range out.Logs {
+			ui.postEvent(uiEvent{logLine: l})
+		}
+		ui.postEvent(uiEvent{
+			setLANIP:   out.SetLANIP,
+			setProg:    out.SetProg,
+			setActStat: out.SetActStat,
+			infoTitle:  out.InfoTitle,
+			infoBody:   out.InfoBody,
+		})
+		ui.postEvent(uiEvent{hasDone: true, quietDone: true})
+	}()
+}
+
+// Clova needs roughly half a minute on Wi-Fi after the installer reboots it.
+// Discovery is retried instead of run once, because the operator's next click
+// used to land in that gap and find nothing.
+const (
+	rebootDiscoveryAttempts = 12
+	rebootDiscoveryInterval = 5 * time.Second
+)
+
+// rebootsDevice reports whether a mode restarts Clova, taking it off the
+// network for a while. SSH Access is deliberately absent: it changes two files
+// and leaves the unit in RAM Linux, so the operator power-cycles it when they
+// are ready instead of having the installer do it for them.
+func rebootsDevice(mode orchestrator.OperationMode) bool {
+	switch mode {
+	case orchestrator.ModeFreshInstall, orchestrator.ModeUpdateKeepConfig,
+		orchestrator.ModeConfigureOnly, orchestrator.ModeRestoreBackup:
+		return true
+	}
+	return false
+}
+
+// rediscoverAfterReboot waits in the background for Clova to rejoin the LAN and
+// re-fills the IP field, so the operator does not have to guess when to scan.
+// It never points at a different unit: it only accepts a host whose MAC is the
+// one this run recorded, and when no MAC was recorded it does not pick at all.
+// Filling in "the first Clova that answered" is how a scan once landed on
+// another unit on the same LAN, and an IP the operator has no reason to doubt is
+// worse than no IP.
+func (ui *installerUI) rediscoverAfterReboot(sessionMAC string) {
+	go func() {
+		mac := strings.ToLower(strings.TrimSpace(sessionMAC))
+		if mac == "" {
 			ui.postEvent(uiEvent{
-				infoTitle: "Deteksi Clova di LAN",
-				infoBody:  "Tidak ditemukan perangkat Clova ON+ di jaringan LAN saat ini.\n\nPastikan:\n1. Clova sudah dinyalakan dengan adaptor USB-C dan menunggu ~30 detik.\n2. SSID Wi-Fi adalah 2.4 GHz (bukan 5 GHz) dan password benar.\n3. Jika perlu cek/ubah Wi-Fi, gunakan mode 'Konfigurasi Wi-Fi' via USB.",
+				setProg: "Menunggu perangkat target online di Wi-Fi (MAC belum terbaca; tidak memilih Clova lain).",
+				logLine: "[LAN] MAC Wi-Fi perangkat USB target belum dapat dipastikan. Installer tidak otomatis memilih Clova lain di LAN; klik 'Deteksi LAN' dan cocokkan MAC setelah LED hijau menyala.",
 			})
-			ui.postEvent(uiEvent{hasDone: true, quietDone: true})
 			return
 		}
-		var chosen string
-		var summary strings.Builder
-		summary.WriteString(fmt.Sprintf("Ditemukan %d perangkat Clova ON+ di LAN:\n\n", len(hosts)))
-		for _, h := range hosts {
-			line := fmt.Sprintf("• %s  (MAC=%s, SSH=%v) — %s", h.IP, h.MAC, h.SSHOpen, h.Note)
-			ui.postEvent(uiEvent{logLine: "[LAN] " + line})
-			summary.WriteString(line + "\n")
-			if chosen == "" || (h.SSHOpen && h.IP != "192.168.1.30") {
-				chosen = h.IP
+		ui.postEvent(uiEvent{
+			setProg: fmt.Sprintf("Menunggu perangkat target (MAC %s) online di Wi-Fi...", mac),
+			logLine: fmt.Sprintf(
+				"[LAN] Menunggu perangkat target USB (MAC %s) aktif di Wi-Fi (hingga %d detik) setelah reboot...",
+				mac, int(rebootDiscoveryAttempts*rebootDiscoveryInterval/time.Second)),
+		})
+		for attempt := 1; attempt <= rebootDiscoveryAttempts; attempt++ {
+			time.Sleep(rebootDiscoveryInterval)
+			hosts, err := landiscover.ScanLANForTarget(context.Background(), mac, nil)
+			if err != nil || len(hosts) == 0 {
+				continue
 			}
+			host, why, verified := landiscover.SelectClovaForTarget(hosts, mac, true)
+			if !verified || host.IP == "" || !strings.EqualFold(host.MAC, mac) {
+				continue
+			}
+			ui.mu.Lock()
+			ui.knownLANHost = KnownLANHost{Valid: true, Host: host, Reason: why}
+			ui.mu.Unlock()
+			rep := landiscover.SummarizeLANHost(host, why)
+			actStat := ""
+			actLog := rep.ActivationStatus
+			if !rep.SSHAvailable {
+				actStat = ActivationStatusSSHDisabled
+				actLog = ActivationStatusSSHDisabled
+			}
+			ui.postEvent(uiEvent{
+				setProg:    fmt.Sprintf("LAN ditemukan (%s, MAC %s) - SSH: %s.", host.IP, mac, rep.SSHStatus),
+				logLine:    fmt.Sprintf("[LAN] Status LAN: %s | Status SSH: %s | Aktivasi: %s", rep.LANStatus, rep.SSHStatus, actLog),
+				setLANIP:   host.IP,
+				setActStat: actStat,
+			})
+			return
 		}
-		summary.WriteString("\nIP " + chosen + " otomatis diisikan. Klik 'Cek Status & Aktivasi' untuk melihat SNTP, OTA, kode aktivasi, dan log runtime.")
-		ui.postEvent(uiEvent{setLANIP: chosen, infoTitle: "Clova Ditemukan di LAN", infoBody: summary.String()})
-		ui.postEvent(uiEvent{hasDone: true, quietDone: true})
+		ui.postEvent(uiEvent{
+			setProg: fmt.Sprintf("Menunggu perangkat target (MAC %s) online di Wi-Fi...", mac),
+			logLine: fmt.Sprintf("[LAN] Menunggu perangkat target (MAC %s) aktif di Wi-Fi - perangkat target belum terlihat di LAN. Tidak otomatis memilih Clova lain; klik 'Deteksi LAN' setelah LED hijau menyala.", mac),
+		})
 	}()
 }
 
@@ -763,88 +1296,48 @@ func (ui *installerUI) startLANStatusCheck() {
 		ui.mu.Unlock()
 		return
 	}
+	target := ui.usbTarget
+	known := ui.knownLANHost
 	ui.mu.Unlock()
 
 	ip := strings.TrimSpace(getText(ui.edtLANIP))
 	keyPath := strings.TrimSpace(getText(ui.edtLANKey))
-	if keyPath == "" {
-		procMessageBoxW.Call(ui.hwnd,
-			uintptr(unsafe.Pointer(u16("Pilih file SSH private key Anda (mis. id_ed25519, bukan .pub) terlebih dahulu."))),
-			uintptr(unsafe.Pointer(u16("SSH Private Key Diperlukan"))), mbOK|mbIconWarn)
-		return
-	}
 
 	ui.setRunning(true)
 	ui.appendLogLocal("========================================")
-	ui.appendLogLocal("[STATUS] Memeriksa status runtime & kode aktivasi Clova via SSH LAN...")
+	ui.appendLogLocal("[STATUS] Memeriksa status LAN, ketersediaan SSH, dan aktivasi Clova...")
 
 	go func() {
-		if ip == "" {
-			hosts, err := landiscover.ScanLANForClova(context.Background(), func(s string) {
-				ui.postEvent(uiEvent{logLine: s})
+		out := RunLANStatusCheck(context.Background(), LANStatusCheckInput{
+			IP:        ip,
+			KeyPath:   keyPath,
+			Target:    target,
+			KnownHost: known,
+		}, defaultLANStatusCheckDeps())
+
+		if out.UpdatedKnownHost != nil {
+			ui.mu.Lock()
+			ui.knownLANHost = *out.UpdatedKnownHost
+			ui.mu.Unlock()
+		}
+		for _, l := range out.Logs {
+			ui.postEvent(uiEvent{logLine: l})
+		}
+		if out.SetLANIP != "" || out.SetActCode != "" || out.SetActStat != "" || out.SetProg != "" || (out.InfoTitle != "" && out.InfoBody != "") {
+			ui.postEvent(uiEvent{
+				setLANIP:   out.SetLANIP,
+				setActCode: out.SetActCode,
+				setActStat: out.SetActStat,
+				setProg:    out.SetProg,
+				infoTitle:  out.InfoTitle,
+				infoBody:   out.InfoBody,
 			})
-			if err != nil {
-				ui.postEvent(uiEvent{hasDone: true, doneErr: err})
-				return
-			}
-			for _, h := range hosts {
-				if h.SSHOpen {
-					ip = h.IP
-					if h.IP != "192.168.1.30" {
-						break
-					}
-				}
-			}
-			if ip == "" {
-				ui.postEvent(uiEvent{hasDone: true, doneErr: fmt.Errorf("tidak ditemukan Clova dengan SSH aktif di LAN; isi IP Clova secara manual atau periksa koneksi Wi-Fi Clova")})
-				return
-			}
-			ui.postEvent(uiEvent{setLANIP: ip})
 		}
-
-		st, err := landiscover.InspectClovaOverSSH(ip, keyPath)
-		if err != nil {
-			ui.postEvent(uiEvent{hasDone: true, doneErr: err})
-			return
-		}
-
-		ui.postEvent(uiEvent{logLine: fmt.Sprintf("[STATUS] IP Clova      : %s", st.IP)})
-		ui.postEvent(uiEvent{logLine: fmt.Sprintf("[STATUS] LED           : %s", st.LEDColor)})
-		ui.postEvent(uiEvent{logLine: fmt.Sprintf("[STATUS] Wi-Fi         : %s (%s)", st.WiFiState, st.WiFiIP)})
-		ui.postEvent(uiEvent{logLine: fmt.Sprintf("[STATUS] Waktu / SNTP  : %s | %s", st.SystemDateUTC, st.SNTPStatus)})
-		ui.postEvent(uiEvent{logLine: fmt.Sprintf("[STATUS] OTA           : %s", st.OTAStatus)})
-		ui.postEvent(uiEvent{logLine: fmt.Sprintf("[STATUS] Device-Id     : %s", st.Activation.DeviceID)})
-		ui.postEvent(uiEvent{logLine: fmt.Sprintf("[STATUS] Client-Id     : %s", st.Activation.ClientID)})
-		if st.LiveOTACheck != "" {
-			ui.postEvent(uiEvent{logLine: fmt.Sprintf("[STATUS] Cek OTA Live  : %s", st.LiveOTACheck)})
-		}
-		if st.Activation.Code != "" {
-			ui.postEvent(uiEvent{logLine: fmt.Sprintf("[AKTIVASI] >>> KODE AKTIVASI XIAOZHI (6-DIGIT): %s <<<", st.Activation.Code)})
-			ui.postEvent(uiEvent{logLine: "[AKTIVASI] Buka https://xiaozhi.me -> Add Device -> masukkan kode tersebut."})
-		} else {
-			ui.postEvent(uiEvent{logLine: "[AKTIVASI] Tidak ada kode aktivasi tertunda (sudah teraktivasi atau OTA belum selesai)."})
-		}
-		ui.postEvent(uiEvent{logLine: "[STATUS] Proses Aktif:\r\n" + st.Processes})
-		ui.postEvent(uiEvent{logLine: "[STATUS] Log Runtime (/tmp/xiaozhi-live.log):\r\n" + st.RuntimeLogTail})
-
-		var body strings.Builder
-		body.WriteString(fmt.Sprintf("IP Clova      : %s\n", st.IP))
-		body.WriteString(fmt.Sprintf("LED Saat Ini  : %s\n", st.LEDColor))
-		body.WriteString(fmt.Sprintf("Wi-Fi         : %s\n", st.WiFiState))
-		body.WriteString(fmt.Sprintf("Waktu / SNTP  : %s\n", st.SNTPStatus))
-		body.WriteString(fmt.Sprintf("Status OTA    : %s\n", st.OTAStatus))
-		if st.LiveOTACheck != "" {
-			body.WriteString(fmt.Sprintf("Cek OTA Live  : %s\n", st.LiveOTACheck))
-		}
-		body.WriteString(fmt.Sprintf("Device-Id     : %s\n", st.Activation.DeviceID))
-		body.WriteString(fmt.Sprintf("Client-Id     : %s\n\n", st.Activation.ClientID))
-		if st.Activation.Code != "" {
-			body.WriteString(fmt.Sprintf("KODE AKTIVASI XIAOZHI:  %s\n\nBuka https://xiaozhi.me -> Add Device -> masukkan kode %s (tidak perlu menunggu suara speaker).", st.Activation.Code, st.Activation.Code))
-		} else {
-			body.WriteString("Kode aktivasi belum tersedia di /tmp/xiaozhi-activation.json.\nLihat log runtime di bagian bawah jendela untuk detail diagnosis.")
-		}
-		ui.postEvent(uiEvent{infoTitle: "Status & Aktivasi Clova (" + st.IP + ")", infoBody: body.String()})
-		ui.postEvent(uiEvent{hasDone: true, quietDone: true})
+		ui.postEvent(uiEvent{
+			hasDone:   true,
+			quietDone: out.QuietDone,
+			doneErr:   out.DoneErr,
+		})
 	}()
 }
 
@@ -907,6 +1400,47 @@ func (ui *installerUI) pickPubKeyFile() string {
 	return syscall.UTF16ToString(fileBuf[:])
 }
 
+// copyToClipboard puts text on the Windows clipboard as CF_UNICODETEXT so the
+// user can paste the activation code into xiaozhi.me.
+func copyToClipboard(hwnd uintptr, text string) error {
+	utf16, err := windows.UTF16FromString(text)
+	if err != nil {
+		return err
+	}
+	hMem, _, allocErr := procGlobalAlloc.Call(gmemMoveable, uintptr(len(utf16)*2))
+	if hMem == 0 {
+		return fmt.Errorf("GlobalAlloc gagal: %w", allocErr)
+	}
+	ptr, _, lockErr := procGlobalLock.Call(hMem)
+	if ptr == 0 {
+		return fmt.Errorf("GlobalLock gagal: %w", lockErr)
+	}
+	procRtlMoveMemory.Call(ptr, uintptr(unsafe.Pointer(&utf16[0])), uintptr(len(utf16)*2))
+	procGlobalUnlock.Call(hMem)
+
+	if r, _, openErr := procOpenClipboard.Call(hwnd); r == 0 {
+		return fmt.Errorf("OpenClipboard gagal: %w", openErr)
+	}
+	defer procCloseClipboard.Call()
+	procEmptyClipboard.Call()
+	if r, _, setErr := procSetClipboardData.Call(cfUnicodeText, hMem); r == 0 {
+		return fmt.Errorf("SetClipboardData gagal: %w", setErr)
+	}
+	return nil
+}
+
+// openURL opens a URL in the user's default browser.
+func openURL(url string) error {
+	r, _, callErr := procShellExecuteW.Call(0,
+		uintptr(unsafe.Pointer(u16("open"))),
+		uintptr(unsafe.Pointer(u16(url))),
+		0, 0, swShowNormal)
+	if r <= 32 {
+		return fmt.Errorf("ShellExecuteW gagal (kode %d): %w", r, callErr)
+	}
+	return nil
+}
+
 func wndProc(hwnd uintptr, msg uint32, wParam, lParam uintptr) uintptr {
 	ui := activeUI
 	switch msg {
@@ -917,12 +1451,10 @@ func wndProc(hwnd uintptr, msg uint32, wParam, lParam uintptr) uintptr {
 
 	case wmTimer:
 		if ui != nil && wParam == timerUSB {
-			ui.mu.Lock()
-			busy := ui.running
-			ui.mu.Unlock()
-			if !busy {
-				ui.refreshUSBStatus()
-			}
+			// Keep polling during a job too: the capture phase is exactly when
+			// the operator needs to see the device appear and be claimed, and a
+			// frozen "Status USB" label reads as a hang.
+			ui.refreshUSBStatus()
 		}
 		return 0
 
@@ -939,24 +1471,17 @@ func wndProc(hwnd uintptr, msg uint32, wParam, lParam uintptr) uintptr {
 		ctrlID := int(wParam & 0xFFFF)
 		switch ctrlID {
 		case idBtnDriver:
-			if err := usb.LaunchDriverInstaller(ui.baseDir, func(s string) { ui.appendLogLocal(s) }); err != nil {
-				ui.appendLogLocal("ERROR: " + err.Error())
-				procMessageBoxW.Call(hwnd, uintptr(unsafe.Pointer(u16(err.Error()))),
-					uintptr(unsafe.Pointer(u16("Installer Driver USB"))), mbOK|mbIconWarn)
-			}
+			ui.installDriver()
 		case idBtnTestRAM:
 			ui.startJob(orchestrator.ModeTestRAMBootOnly)
 		case idBtnBackup:
 			ui.startJob(orchestrator.ModeBackupOnly)
 		case idBtnGuide:
 			ui.showGuideDialog()
-		case idChkSSH:
-			en := uintptr(0)
-			if isChecked(ui.chkSSH) {
-				en = 1
-			}
-			procEnableWindow.Call(ui.edtSSHKey, en)
-			procEnableWindow.Call(ui.btnSSHKey, en)
+		case idChkSSH, idRadTestRAM, idRadFresh, idRadUpdate, idRadConfig, idRadSSH, idRadRest:
+			// Any of these can change which mode is active, and the SSH key
+			// field is shared between the checkbox and the SSH-only mode.
+			ui.refreshSSHEnable()
 		case idBtnSSHKey:
 			if p := ui.pickPubKeyFile(); p != "" {
 				procSetWindowTextW.Call(ui.edtSSHKey, uintptr(unsafe.Pointer(u16(p))))
@@ -973,8 +1498,33 @@ func wndProc(hwnd uintptr, msg uint32, wParam, lParam uintptr) uintptr {
 			}
 		case idBtnLANCheck:
 			ui.startLANStatusCheck()
+		case idBtnCopyCode:
+			code := strings.TrimSpace(getText(ui.edtActCode))
+			if code == "" {
+				procMessageBoxW.Call(hwnd,
+					uintptr(unsafe.Pointer(u16("Belum ada kode aktivasi. Klik 'Cek Status & Aktivasi' dulu."))),
+					uintptr(unsafe.Pointer(u16("Salin Kode"))), mbOK|mbIconWarn)
+				break
+			}
+			if err := copyToClipboard(hwnd, code); err != nil {
+				ui.appendLogLocal("ERROR: gagal menyalin kode ke clipboard: " + err.Error())
+				break
+			}
+			ui.appendLogLocal("[AKTIVASI] Kode " + code + " disalin ke clipboard.")
+		case idBtnOpenSite:
+			if err := openURL(xiaozhiSiteURL); err != nil {
+				ui.appendLogLocal("ERROR: gagal membuka " + xiaozhiSiteURL + ": " + err.Error())
+			}
 		case idBtnStart:
 			ui.startJob(ui.selectedMode())
+		case idBtnCancel:
+			ui.mu.Lock()
+			cancel := ui.ctxCancel
+			ui.mu.Unlock()
+			if cancel != nil {
+				ui.appendLogLocal("[BATAL] Menghentikan proses...")
+				cancel()
+			}
 		}
 		return 0
 

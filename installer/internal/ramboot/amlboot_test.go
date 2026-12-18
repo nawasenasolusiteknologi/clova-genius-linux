@@ -5,6 +5,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -147,7 +148,7 @@ func TestWriteLargeMemAlignmentAndRetry(t *testing.T) {
 }
 
 func TestPatchDTBInitrdEndRealDTB(t *testing.T) {
-	dtbPath := "/home/minji/Clova-Genius/release-staging/Clova-Xiaozhi-v1.0-Windows-x64/firmware/clova-128m-final.dtb"
+	dtbPath := realDTBPath(t)
 	raw, err := os.ReadFile(dtbPath)
 	if err != nil {
 		t.Skip("real DTB not present in this environment")
@@ -168,7 +169,7 @@ func TestPatchDTBInitrdEndRealDTB(t *testing.T) {
 }
 
 func TestBootRAMLinuxFullMock(t *testing.T) {
-	dtbPath := "/home/minji/Clova-Genius/release-staging/Clova-Xiaozhi-v1.0-Windows-x64/firmware/clova-128m-final.dtb"
+	dtbPath := realDTBPath(t)
 	dtb, err := os.ReadFile(dtbPath)
 	if err != nil {
 		t.Skip("real DTB not present")
@@ -187,7 +188,7 @@ func TestBootRAMLinuxFullMock(t *testing.T) {
 }
 
 func TestUSBDisconnectMidTransferAbortsCleanly(t *testing.T) {
-	dtbPath := "/home/minji/Clova-Genius/release-staging/Clova-Xiaozhi-v1.0-Windows-x64/firmware/clova-128m-final.dtb"
+	dtbPath := realDTBPath(t)
 	dtb, err := os.ReadFile(dtbPath)
 	if err != nil {
 		t.Skip("real DTB not present")
@@ -222,7 +223,7 @@ func TestIdentifyWithRetryRecoversTransientStall(t *testing.T) {
 }
 
 func TestDTBRetryRecovers512ByteToggleShift(t *testing.T) {
-	dtbPath := "/home/minji/Clova-Genius/release-staging/Clova-Xiaozhi-v1.0-Windows-x64/firmware/clova-128m-final.dtb"
+	dtbPath := realDTBPath(t)
 	dtb, err := os.ReadFile(dtbPath)
 	if err != nil {
 		t.Skip("real DTB not present")
@@ -235,4 +236,17 @@ func TestDTBRetryRecovers512ByteToggleShift(t *testing.T) {
 	if mt.resetCount < 1 {
 		t.Fatalf("expected ResetBulkPipes to be called on 512B toggle mismatch, got %d", mt.resetCount)
 	}
+}
+
+// realDTBPath finds the shipped DTB in whichever release folder is present.
+// Hardcoding a version made these tests quietly stop running when the release
+// directory was renamed for the next version.
+func realDTBPath(t *testing.T) string {
+	t.Helper()
+	home, _ := os.UserHomeDir()
+	matches, _ := filepath.Glob(filepath.Join(home, "Clova-Genius", "release-staging", "Clova-Xiaozhi-*", "firmware", "clova-128m-final.dtb"))
+	if len(matches) == 0 {
+		return "/nonexistent/clova-128m-final.dtb"
+	}
+	return matches[0]
 }

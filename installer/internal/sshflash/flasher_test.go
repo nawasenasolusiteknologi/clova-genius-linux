@@ -59,12 +59,21 @@ func TestBuildConfigJSONPublicDefaults(t *testing.T) {
 }
 
 func TestBuildWPAConfEscaping(t *testing.T) {
-	out := BuildWPAConf(`My "Home" WiFi`, `p@ss"word\123`)
-	if !strings.Contains(out, `ssid="My \"Home\" WiFi"`) {
-		t.Fatalf("SSID not escaped properly: %s", out)
+	ssid := `My "Home" WiFi`
+	pass := `p@ss"word\123`
+	out := BuildWPAConf(ssid, pass)
+	prof := EncodeWiFiProfile(ssid, pass)
+	if !strings.Contains(out, "ssid="+prof.SSID+"\n") {
+		t.Fatalf("SSID not hex-encoded like portal AP: %s", out)
 	}
-	if !strings.Contains(out, `psk="p@ss\"word\\123"`) {
-		t.Fatalf("PSK not escaped properly: %s", out)
+	if !strings.Contains(out, "scan_ssid=1\n") {
+		t.Fatalf("missing scan_ssid=1 for hidden SSID compatibility: %s", out)
+	}
+	if !strings.Contains(out, "psk="+prof.PSK+"\n") {
+		t.Fatalf("PSK not PBKDF2 hex-encoded like portal AP: %s", out)
+	}
+	if strings.Contains(out, pass) {
+		t.Fatalf("plaintext password must not be written to wpa_clova.conf: %s", out)
 	}
 }
 
@@ -88,6 +97,41 @@ func TestVerifySHA256SumsFile(t *testing.T) {
 	_ = os.WriteFile(f1, []byte("corrupted"), 0644)
 	if _, err := VerifySHA256SumsFile(tmp, "SHA256SUMS.txt"); err == nil {
 		t.Fatalf("expected corrupted file to fail SHA256 verification")
+	}
+}
+
+// A mode that never flashes the rootfs must not be blocked by its absence, so
+// the subset verifier checks only the named files. A named file the manifest
+// forgot to list is still an error, so a package cannot ship an artifact it
+// never declares.
+func TestVerifySHA256SumsSubset(t *testing.T) {
+	tmp := t.TempDir()
+	kernel := filepath.Join(tmp, "vmlinuz-6.12.32-current-meson64")
+	if err := os.WriteFile(kernel, []byte("kernel"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	kernelSum, err := ComputeFileSHA256(kernel)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The rootfs is listed in the manifest but deliberately not present.
+	manifest := kernelSum + "  vmlinuz-6.12.32-current-meson64\n" +
+		strings.Repeat("0", 64) + "  clova-xiaozhi-v9.9.9-rootfs.tar.gz\n"
+	if err := os.WriteFile(filepath.Join(tmp, "SHA256SUMS.txt"), []byte(manifest), 0644); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := VerifySHA256SumsSubset(tmp, "SHA256SUMS.txt", []string{"vmlinuz-6.12.32-current-meson64"}); err != nil {
+		t.Fatalf("subset verification must ignore the absent rootfs: %v", err)
+	}
+	if _, err := VerifySHA256SumsSubset(tmp, "SHA256SUMS.txt", []string{"vmlinuz-6.12.32-current-meson64", "clova-xiaozhi-v9.9.9-rootfs.tar.gz"}); err == nil {
+		t.Fatalf("a listed but absent file must still fail when it is named")
+	}
+	if _, err := VerifySHA256SumsSubset(tmp, "SHA256SUMS.txt", []string{"not-listed.bin"}); err == nil {
+		t.Fatalf("naming a file the manifest omits must fail")
+	}
+	if _, err := VerifySHA256SumsFile(tmp, "SHA256SUMS.txt"); err == nil {
+		t.Fatalf("verifying every listed file must fail on the absent rootfs")
 	}
 }
 
@@ -192,7 +236,7 @@ func TestUpdateFirmwareRequiresFirmwareAndConfigCheckpoint(t *testing.T) {
 		t.Fatal(err)
 	}
 	cmdsBefore := len(*cmds)
-	if err := c.UpdateFirmware(rootfs, noCfgReceipt, nil, nil); err == nil {
+	if err := c.UpdateFirmware(rootfs, noCfgReceipt, false, nil, nil); err == nil {
 		t.Fatalf("expected UpdateFirmware to block when user-config checkpoint is missing")
 	}
 	if len(*cmds) != cmdsBefore {
@@ -285,17 +329,47 @@ func TestParseDTStringListAndStrictValidation(t *testing.T) {
 	}
 }
 
-func TestRAMBootReadOnlyFailsOnECCIncrease(t *testing.T) {
+// A NAND ECC finding is a property of the flash content, not of the RAM boot.
+// Reaching RAM Linux must be reported as success even when the audit has a
+// finding, and the finding must still block NAND writes.
+func TestRAMBootReadOnlySeparatesRAMSessionFromNANDFinding(t *testing.T) {
 	c, _ := makeMockVerifiedClient(t, "")
 	origHook := c.runDetailedHook
 	c.runDetailedHook = func(cmd string) ([]byte, []byte, int, error) {
 		if cmd == "/tmp/clova-nand-tool audit" {
-			return []byte("MTD1_UBI_SCAN good_ec=888 good_vid=650 empty_ec=6 ec_ecc_err=2 ecc_failed_before=0 ecc_failed_after=2 ecc_corrected_delta=0\nNAND_AUDIT_RO_OK\n"), nil, 0, nil
+			return []byte("MTD1_EC_ECC_ERR block=414 offset=0x033c0000 r=2048 errno=0 failed_delta=4\n" +
+				"MTD1_UBI_SCAN good_ec=888 good_vid=650 empty_ec=6 ec_ecc_err=2 ecc_failed_before=0 ecc_failed_after=2 ecc_corrected_delta=0\n" +
+				"NAND_AUDIT_RO_OK\n"), nil, 0, nil
 		}
 		return origHook(cmd)
 	}
-	if _, err := c.TestRAMBootReadOnly(nil); err == nil {
-		t.Fatalf("expected TestRAMBootReadOnly to fail strictly when NAND EC header ECC error occurs")
+
+	hw, err := c.TestRAMBootReadOnly(nil)
+	// The RAM session is healthy: hardware was read, so the caller gets it back.
+	if hw == nil {
+		t.Fatalf("a NAND finding must not discard the verified hardware info")
+	}
+	var nandErr *NANDAuditError
+	if !errors.As(err, &nandErr) {
+		t.Fatalf("expected a NANDAuditError (NAND finding), got %v", err)
+	}
+	if nandErr.Error() == "" {
+		t.Fatalf("NANDAuditError must describe the finding")
+	}
+	// The same finding must still block writes.
+	if werr := c.CheckNANDWriteHealth(nil); !errors.As(werr, &nandErr) {
+		t.Fatalf("expected the ECC finding to block NAND writes, got %v", werr)
+	}
+}
+
+// A clean scan must pass and leave writes unblocked.
+func TestRAMBootReadOnlyCleanScanClearsWrites(t *testing.T) {
+	c, _ := makeMockVerifiedClient(t, "")
+	if _, err := c.TestRAMBootReadOnly(nil); err != nil {
+		t.Fatalf("clean scan must pass: %v", err)
+	}
+	if err := c.CheckNANDWriteHealth(nil); err != nil {
+		t.Fatalf("clean scan must not block writes: %v", err)
 	}
 }
 
@@ -355,5 +429,78 @@ func TestFindExistingVerifiedOriginalBackupAndUniqueDir(t *testing.T) {
 	}
 	if rec2.Dir == rec1.Dir {
 		t.Fatalf("backup overwrote existing directory %q!", rec1.Dir)
+	}
+}
+
+func TestWakeWordOnlyAcceptsShippedModels(t *testing.T) {
+	// The firmware ships alexa and jarvis. Anything else must be refused rather
+	// than silently written, so the device never loses its wake word.
+	for _, ok := range []string{"jarvis", "Jarvis", "  JARVIS  "} {
+		got, err := NormalizeWakeWord(ok)
+		if err != nil {
+			t.Fatalf("NormalizeWakeWord(%q) rejected a shipped model: %v", ok, err)
+		}
+		if got != "jarvis" {
+			t.Fatalf("NormalizeWakeWord(%q)=%q want jarvis", ok, got)
+		}
+	}
+	// Empty and the default both mean "leave the firmware default alone".
+	for _, empty := range []string{"", "   ", "alexa", "ALEXA"} {
+		got, err := NormalizeWakeWord(empty)
+		if err != nil {
+			t.Fatalf("NormalizeWakeWord(%q) error: %v", empty, err)
+		}
+		if got != "" {
+			t.Fatalf("NormalizeWakeWord(%q)=%q want empty (default)", empty, got)
+		}
+	}
+	// A model that is not shipped must never reach the device.
+	for _, bad := range []string{"jason", "clova", "nara", "alexa;jarvis", "jarvis.tflite"} {
+		if _, err := NormalizeWakeWord(bad); err == nil {
+			t.Fatalf("NormalizeWakeWord(%q) accepted an unavailable model", bad)
+		}
+	}
+}
+
+func TestBuildWakeWordJSON(t *testing.T) {
+	// The default is represented by the absence of the file.
+	for _, def := range []string{"", "alexa"} {
+		payload, err := BuildWakeWordJSON(def)
+		if err != nil {
+			t.Fatalf("BuildWakeWordJSON(%q) error: %v", def, err)
+		}
+		if payload != nil {
+			t.Fatalf("BuildWakeWordJSON(%q) should not produce a file, got %s", def, payload)
+		}
+	}
+	payload, err := BuildWakeWordJSON("jarvis")
+	if err != nil {
+		t.Fatalf("BuildWakeWordJSON error: %v", err)
+	}
+	var parsed struct {
+		WakeWord string `json:"wake_word"`
+	}
+	if err := json.Unmarshal(payload, &parsed); err != nil {
+		t.Fatalf("wake word file is not valid json: %v", err)
+	}
+	if parsed.WakeWord != "jarvis" {
+		t.Fatalf("wake_word=%q want jarvis", parsed.WakeWord)
+	}
+	if _, err := BuildWakeWordJSON("jason"); err == nil {
+		t.Fatal("an unavailable model produced a wake word file")
+	}
+}
+
+func TestConfigJSONIsUnaffectedByWakeWord(t *testing.T) {
+	// config.json carries Genius MCP and the Device Plane, so the wake word must
+	// never appear in it: it lives in its own file.
+	for _, wake := range []string{"", "alexa", "jarvis"} {
+		b, err := BuildConfigJSON(UserConfig{WakeWord: wake})
+		if err != nil {
+			t.Fatalf("BuildConfigJSON error: %v", err)
+		}
+		if bytes.Contains(bytes.ToLower(b), []byte("wake")) {
+			t.Fatalf("wake word leaked into config.json for %q: %s", wake, b)
+		}
 	}
 }

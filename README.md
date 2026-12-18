@@ -1,9 +1,11 @@
 # Clova Genius — Port Linux Tahap Aman
 
 Port Linux (CLI) dari installer [bapul-droid/clova-genius](https://github.com/bapul-droid/clova-genius)
-untuk Clova ON+ **NL-S300KRL**, tahap aman dulu: **detect + test RAM boot
-read-only + backup, tanpa flash**. Mode `fresh`/`update`/`restore` dikunci
-di CLI dan orchestrator, dan repo ini tidak membawa file firmware flashing.
+branch `release/universal-rc6.1` untuk Clova ON+ **NL-S300KRL**, tahap aman:
+**detect + test RAM boot read-only + backup + fresh-dryrun lokal, tanpa
+flash**. Mode `fresh`/`update`/`restore` dikunci di CLI dan orchestrator.
+Decode MP3 bunyi boot di Linux memakai decoder pure-Go, menggantikan
+PowerShell/MediaFoundation di Windows.
 
 ## Clone dan siapkan (Pop!_OS x86_64)
 
@@ -12,7 +14,7 @@ git clone https://github.com/nawasenasolusiteknologi/clova-genius-linux.git
 cd clova-genius-linux
 bash scripts/setup-popos.sh     # gcc aarch64, unzip, curl, iproute2
 bash scripts/build-linux.sh     # unduh Go bila perlu, unit test, build binary
-bash scripts/fetch-payload.sh   # payload RAM-boot resmi RC6.1, terverifikasi SHA256
+bash scripts/fetch-payload.sh   # payload resmi RC6.1 lengkap, terverifikasi SHA256
 ```
 
 Lalu ikuti langkah test di bawah. Intinya: jalankan perintah **dulu**,
@@ -41,6 +43,19 @@ sudo cp 99-clova-uboot.rules /etc/udev/rules.d/
 sudo udevadm control --reload-rules
 sudo udevadm trigger
 ```
+
+## Fresh-dryrun (lokal, tanpa menyentuh perangkat)
+
+Setelah backup lengkap terverifikasi ada, rakit image fresh install secara
+lokal untuk memastikan revisi pabrik unitmu dikenali dan semua gerbang
+host-side lulus. Ini tidak terhubung ke Clova dan tidak menulis apa pun:
+
+```bash
+./clova-installer-linux -cli -action fresh-dryrun -backup-dir ./backups 2>&1 | tee log-fresh-dryrun.txt
+```
+
+Kirim `log-fresh-dryrun.txt` untuk ditinjau sebelum fresh install dibuka.
+Folder backup tetap jangan diunggah ke mana pun.
 
 ## Langkah 1 — detect (tanpa menyentuh perangkat)
 

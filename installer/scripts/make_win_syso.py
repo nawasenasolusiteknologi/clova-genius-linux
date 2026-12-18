@@ -9,13 +9,30 @@ RT_MANIFEST (ID 1) with:
 Pure Python — requires zero windres/MinGW/rsrc external tools.
 Go's linker automatically links any *_windows_amd64.syso file in cmd/installer/.
 """
+import os
+import re
 import struct
 import sys
 
-MANIFEST_XML = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+# Single source of truth for the release version: internal/edition/edition.go.
+# The manifest description is what Windows shows in the UAC prompt and the file
+# properties dialog, so a version bump must not leave it stale.
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_EDITION_GO = os.path.join(_HERE, os.pardir, "internal", "edition", "edition.go")
+
+
+def edition_version() -> str:
+    with open(_EDITION_GO, "r", encoding="utf-8") as f:
+        match = re.search(r'^const Version = "([^"]+)"', f.read(), re.MULTILINE)
+    if not match:
+        raise SystemExit(f"ERROR: could not read Version from {_EDITION_GO}")
+    return match.group(1)
+
+
+MANIFEST_XML = ("""<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
   <assemblyIdentity version="1.0.0.0" processorArchitecture="amd64" name="Clova.Xiaozhi.Installer" type="win32"/>
-  <description>Clova Xiaozhi Edition v1.0 Windows 64-bit Installer</description>
+  <description>Clova Xiaozhi Edition v__VERSION__ Windows 64-bit Installer</description>
   <dependency>
     <dependentAssembly>
       <assemblyIdentity type="win32" name="Microsoft.Windows.Common-Controls" version="6.0.0.0" processorArchitecture="amd64" publicKeyToken="6595b64144ccf1df" language="*"/>
@@ -35,7 +52,7 @@ MANIFEST_XML = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
     </windowsSettings>
   </application>
 </assembly>
-""".encode("utf-8")
+""" .replace("__VERSION__", edition_version())).encode("utf-8")
 
 
 def build_rsrc_coff_amd64(manifest: bytes) -> bytes:

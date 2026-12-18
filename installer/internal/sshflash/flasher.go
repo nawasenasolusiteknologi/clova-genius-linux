@@ -1,10 +1,12 @@
 package sshflash
 
 import (
+	"archive/tar"
 	"bufio"
 	"bytes"
 	"compress/gzip"
 	"crypto/rand"
+	"crypto/sha1"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -15,14 +17,21 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
+	"golang.org/x/crypto/pbkdf2"
 	"golang.org/x/crypto/ssh"
+
+	"clova-xiaozhi-installer/internal/edition"
 )
 
 const (
 	DefaultOTAURL          = "https://api.tenclass.net/xiaozhi/ota/"
 	DefaultDevName         = "clova-on-plus"
+	DefaultWakeWord        = "alexa"
+	WakeWordConfigPath     = "/etc/xiaozhi/wakeword.json"
+	WiFiProfilesPath       = "/etc/xiaozhi/wifi-profiles.json"
 	MinBackupFreeBytes     = 250 * 1024 * 1024 // 250 MiB minimum free space for fresh backup
 	MinFullNANDBackupBytes = 750 * 1024 * 1024 // 750 MiB minimum free space for full mtd0..3 ECC + RAW+OOB + UBIFS backup
 	MinCheckpointFreeBytes = 200 * 1024 * 1024 // 200 MiB minimum free space for pre-update checkpoint
@@ -37,6 +46,7 @@ type LogFunc func(msg string)
 // BackupReceipt is an unforgeable backend proof that a SHA256-verified backup/checkpoint
 // exists on disk before FreshInstall or UpdateFirmware is allowed to touch NAND mtd1.
 type BackupReceipt struct {
+	owner               *Client
 	Dir                 string
 	Verified            bool
 	HasRawRO            bool
@@ -80,6 +90,10 @@ type HardwareInfo struct {
 	MemTotalKB    string            `json:"mem_total_kb"`
 	MTDTable      string            `json:"mtd_table"`
 	Partitions    map[string]MTDDef `json:"partitions"`
+
+	// WiFiMAC is the unit's own wlan0 address, read from the running device. It
+	// is what lets the installer remember *this* Clova for a later LAN scan.
+	WiFiMAC string `json:"wifi_mac,omitempty"`
 }
 
 type MTDDef struct {
@@ -94,6 +108,7 @@ type UserConfig struct {
 	WiFiPassword     string
 	OTAURL           string
 	DeviceName       string
+	WakeWord         string
 	DevicePlaneWSURL string
 	MCPEndpoint      string
 	EnableSSH        bool
@@ -108,12 +123,58 @@ type BackupManifest struct {
 	Files      map[string]string `json:"files_sha256"`
 }
 
+const (
+	sshKeepaliveInterval = 15 * time.Second
+	// MaxSSHExecBytes keeps every SSH exec request safely below Dropbear 2024.86's
+	// hardcoded 9000-byte MAX_STRING_LEN / MAX_CMD_LEN limit. Sending a larger
+	// exec argument makes Dropbear call dropbear_exit("String too long") and drop
+	// the TCP transport with EOF; large scripts must travel via stdin instead.
+	MaxSSHExecBytes = 4096
+)
+
 type Client struct {
-	sshClient *ssh.Client
+	sshClient     *ssh.Client
+	stopKeepalive chan struct{}
+	stopOnce      sync.Once
 	// Optional test hooks (nil in production -> uses real sshClient)
 	runHook         func(cmd string) (string, error)
 	runDetailedHook func(cmd string) (stdout, stderr []byte, exitCode int, err error)
 	streamHook      func(remoteCmd, localPath string, onBytes func(int64)) (string, int64, error)
+	keepaliveHook   func() error
+	runStdinHook    func(cmd string, stdin []byte) (stdout, stderr []byte, exitCode int, err error)
+}
+
+// startKeepalive sends periodic OpenSSH keepalive probes so idle PC-side stages
+// (such as local firmware assembly and MP3 decoding) do not let the USB-RNDIS
+// TCP session go silent. Exits cleanly on Close() or transport error.
+func (c *Client) startKeepalive(interval time.Duration) {
+	if c == nil || interval <= 0 || (c.sshClient == nil && c.keepaliveHook == nil) {
+		return
+	}
+	stop := make(chan struct{})
+	c.stopKeepalive = stop
+	cli := c.sshClient
+	hook := c.keepaliveHook
+	go func() {
+		ticker := time.NewTicker(interval)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-stop:
+				return
+			case <-ticker.C:
+				var err error
+				if hook != nil {
+					err = hook()
+				} else {
+					_, _, err = cli.SendRequest("keepalive@openssh.com", true, nil)
+				}
+				if err != nil {
+					return
+				}
+			}
+		}
+	}()
 }
 
 // Connect connects to the ephemeral RAM-Linux Dropbear SSH on 192.168.77.1:22.
@@ -134,7 +195,9 @@ func Connect(addr string) (*Client, error) {
 	for attempt := 1; attempt <= 6; attempt++ {
 		c, err := ssh.Dial("tcp", addr, cfg)
 		if err == nil {
-			return &Client{sshClient: c}, nil
+			client := &Client{sshClient: c}
+			client.startKeepalive(sshKeepaliveInterval)
+			return client, nil
 		}
 		lastErr = err
 		time.Sleep(1500 * time.Millisecond)
@@ -143,6 +206,14 @@ func Connect(addr string) (*Client, error) {
 }
 
 func (c *Client) Close() error {
+	if c == nil {
+		return nil
+	}
+	c.stopOnce.Do(func() {
+		if c.stopKeepalive != nil {
+			close(c.stopKeepalive)
+		}
+	})
 	if c.sshClient != nil {
 		return c.sshClient.Close()
 	}
@@ -151,6 +222,23 @@ func (c *Client) Close() error {
 
 func (c *Client) Run(cmd string) (string, error) {
 	stdout, stderr, code, err := c.RunDetailed(cmd)
+	combined := string(stdout)
+	if len(stderr) > 0 {
+		if combined != "" && !strings.HasSuffix(combined, "\n") {
+			combined += "\n"
+		}
+		combined += string(stderr)
+	}
+	if err != nil {
+		return combined, fmt.Errorf("perintah SSH gagal (exit=%d, %v): %s", code, err, strings.TrimSpace(combined))
+	}
+	return combined, nil
+}
+
+// RunWithStdin executes an SSH command while streaming stdin to it, capturing
+// combined stdout/stderr and the remote exit code.
+func (c *Client) RunWithStdin(cmd string, stdin io.Reader) (string, error) {
+	stdout, stderr, code, err := c.RunDetailedWithStdin(cmd, stdin)
 	combined := string(stdout)
 	if len(stderr) > 0 {
 		if combined != "" && !strings.HasSuffix(combined, "\n") {
@@ -209,6 +297,9 @@ func ParseAndValidateMTD(mtdText string) (map[string]MTDDef, error) {
 // RunDetailed executes an SSH command and preserves raw stdout bytes (including embedded NULs),
 // separate stderr bytes, and exact remote exit status.
 func (c *Client) RunDetailed(cmd string) ([]byte, []byte, int, error) {
+	if len(cmd) > MaxSSHExecBytes {
+		return nil, nil, -1, fmt.Errorf("perintah SSH exec terlalu panjang (%d B > batas aman %d B untuk Dropbear): kirim skrip lewat stdin", len(cmd), MaxSSHExecBytes)
+	}
 	if c.runDetailedHook != nil {
 		return c.runDetailedHook(cmd)
 	}
@@ -219,6 +310,31 @@ func (c *Client) RunDetailed(cmd string) ([]byte, []byte, int, error) {
 		}
 		return []byte(out), nil, 0, nil
 	}
+	return c.runSession(cmd, nil)
+}
+
+// RunDetailedWithStdin executes an SSH command with an optional stdin stream,
+// enforcing MaxSSHExecBytes on the exec command string and closing the SSH
+// session immediately once the remote command exits.
+func (c *Client) RunDetailedWithStdin(cmd string, stdin io.Reader) ([]byte, []byte, int, error) {
+	if len(cmd) > MaxSSHExecBytes {
+		return nil, nil, -1, fmt.Errorf("perintah SSH exec terlalu panjang (%d B > batas aman %d B untuk Dropbear): kirim skrip lewat stdin", len(cmd), MaxSSHExecBytes)
+	}
+	if c.runStdinHook != nil {
+		var data []byte
+		if stdin != nil {
+			var err error
+			data, err = io.ReadAll(stdin)
+			if err != nil {
+				return nil, nil, -1, err
+			}
+		}
+		return c.runStdinHook(cmd, data)
+	}
+	return c.runSession(cmd, stdin)
+}
+
+func (c *Client) runSession(cmd string, stdin io.Reader) ([]byte, []byte, int, error) {
 	if c.sshClient == nil {
 		return nil, nil, -1, fmt.Errorf("koneksi SSH belum terbuka")
 	}
@@ -227,6 +343,9 @@ func (c *Client) RunDetailed(cmd string) ([]byte, []byte, int, error) {
 		return nil, nil, -1, err
 	}
 	defer sess.Close()
+	if stdin != nil {
+		sess.Stdin = stdin
+	}
 	var stdout, stderr bytes.Buffer
 	sess.Stdout = &stdout
 	sess.Stderr = &stderr
@@ -348,6 +467,8 @@ echo "===MEM==="
 grep '^MemTotal:' /proc/meminfo | awk '{print $2}'
 echo "===MTD==="
 cat /proc/mtd
+echo "===MAC==="
+cat /sys/class/net/wlan0/address 2>/dev/null || echo ""
 `)
 	if err != nil {
 		return nil, fmt.Errorf("gagal membaca informasi kernel/MTD (exit=%d): stdout=%q stderr=%q err=%w",
@@ -365,7 +486,7 @@ cat /proc/mtd
 	for sc.Scan() {
 		line := sc.Text()
 		switch strings.TrimSpace(line) {
-		case "===UNAME===", "===MEM===", "===MTD===":
+		case "===UNAME===", "===MEM===", "===MTD===", "===MAC===":
 			section = strings.TrimSpace(line)
 			continue
 		}
@@ -376,6 +497,10 @@ cat /proc/mtd
 			info.MemTotalKB = strings.TrimSpace(line)
 		case "===MTD===":
 			mtdLines = append(mtdLines, line)
+		case "===MAC===":
+			if mac := normalizeRealWiFiMAC(line); mac != "" {
+				info.WiFiMAC = mac
+			}
 		}
 	}
 	info.MTDTable = strings.Join(mtdLines, "\n")
@@ -394,6 +519,9 @@ cat /proc/mtd
 		logFn(fmt.Sprintf("[HW] TERVERIFIKASI: compatible=%s | model=%q | Kernel %s | MemTotal %s kB",
 			info.Compatible, info.Model, info.Kernel, info.MemTotalKB))
 		logFn("[HW] Layout NAND mtd0..mtd3 cocok 100% (mtd1='system' 112 MiB; mtd0/2/3 dilindungi).")
+		if info.WiFiMAC != "" {
+			logFn("[HW] MAC Wi-Fi unit ini: " + info.WiFiMAC)
+		}
 	}
 	return info, nil
 }
@@ -425,11 +553,26 @@ func ComputeFileSHA256(path string) (string, error) {
 
 // VerifySHA256SumsFile verifies all listed files inside dir against a SHA256SUMS.txt file.
 func VerifySHA256SumsFile(dir, sumsFilename string) (map[string]string, error) {
+	return VerifySHA256SumsSubset(dir, sumsFilename, nil)
+}
+
+// VerifySHA256SumsSubset verifies only the named files. A mode that never
+// flashes the rootfs must not be blocked by its absence, so the caller passes
+// just the artifacts it will actually read. A nil or empty only means every
+// listed file, which is what a backup receipt wants. A named file missing from
+// the manifest is an error, so a package that forgot to list an artifact it
+// ships is caught here rather than as a confusing read failure later.
+func VerifySHA256SumsSubset(dir, sumsFilename string, only []string) (map[string]string, error) {
 	sumsPath := filepath.Join(dir, sumsFilename)
 	raw, err := os.ReadFile(sumsPath)
 	if err != nil {
 		return nil, fmt.Errorf("gagal membaca %s: %w", sumsPath, err)
 	}
+	wanted := make(map[string]bool, len(only))
+	for _, n := range only {
+		wanted[n] = true
+	}
+	listed := make(map[string]bool)
 	checked := make(map[string]string)
 	sc := bufio.NewScanner(bytes.NewReader(raw))
 	for sc.Scan() {
@@ -443,11 +586,26 @@ func VerifySHA256SumsFile(dir, sumsFilename string) (map[string]string, error) {
 		}
 		want := strings.ToLower(fields[0])
 		fname := strings.TrimPrefix(fields[1], "*")
+		if filepath.Base(fname) != fname || strings.ContainsAny(fname, "/\\:") || fname == "." || fname == ".." || listed[fname] {
+			return nil, fmt.Errorf("nama manifest tidak valid atau duplikat")
+		}
+		listed[fname] = true
+		if len(wanted) > 0 && !wanted[fname] {
+			continue
+		}
 		fpath := filepath.Join(dir, fname)
+		if st, err := os.Lstat(fpath); err != nil || !st.Mode().IsRegular() {
+			return nil, fmt.Errorf("bukan file biasa: %s", fname)
+		}
 		if err := VerifyFileSHA256(fpath, want); err != nil {
 			return nil, err
 		}
 		checked[fname] = want
+	}
+	for _, n := range only {
+		if !listed[n] {
+			return nil, fmt.Errorf("%s tidak mencantumkan %s", sumsFilename, n)
+		}
 	}
 	if len(checked) == 0 {
 		return nil, fmt.Errorf("%s kosong atau tidak valid", sumsPath)
@@ -473,62 +631,67 @@ func (c *Client) EnsureNANDTool(logFn LogFunc) error {
 	return c.writeRemoteFile("/tmp/clova-nand-tool", clovaNANDToolARM64, "0755")
 }
 
-// TestRAMBootReadOnly verifies hardware model, exact mtd0..3 layout, bad blocks, ECC stats,
-// and UBI headers directly from /dev/mtd0ro..mtd3ro using O_RDONLY ONLY.
-// IMPORTANT: Never calls ubiattach — kernel-enforced 0 bytes written/erased on NAND!
-func (c *Client) TestRAMBootReadOnly(logFn LogFunc) (*HardwareInfo, error) {
+// TestRAMBootReadOnly checks RAM Linux and NAND without attaching UBI.
+//
+// The RAM session and the NAND audit are deliberately reported separately. A
+// reachable RAM Linux, a working USB RNDIS link and a responsive SSH are one
+// verdict; the ECC condition of mtd1 is another. An ECC finding on the NAND is
+// a property of the flash content — reading an already-damaged block reproduces
+// it on every boot — so it must never be reported as a RAM Boot failure. It
+// still blocks NAND writes through CheckNANDWriteHealth.
+//
+// historicalBackup is optional: when given, a matching checksum-verified backup
+// lets the diagnostic say the fault is historical rather than new. It never
+// unblocks a write.
+func (c *Client) TestRAMBootReadOnly(logFn LogFunc, historicalBackup ...string) (*HardwareInfo, error) {
 	hw, err := c.VerifyHardware(logFn)
 	if err != nil {
 		return nil, err
 	}
-	if err := c.EnsureNANDTool(logFn); err != nil {
-		return hw, fmt.Errorf("gagal menyiapkan clova-nand-tool di RAM: %w", err)
-	}
 	if logFn != nil {
-		logFn("[TEST] Menjalankan audit NAND mtd0..mtd3 secara murni O_RDONLY (TANPA ubiattach -> 0 byte penulisan NAND)...")
+		logFn("[RAM] RAM Linux, USB RNDIS, SSH, AXG, dan layout mtd0..mtd3 terverifikasi.")
 	}
-
-	audOut, audErr, audCode, err := c.RunDetailed("/tmp/clova-nand-tool audit")
-	outStr := strings.TrimSpace(string(audOut))
-	errStr := strings.TrimSpace(string(audErr))
-	if logFn != nil {
-		for _, line := range strings.Split(outStr, "\n") {
-			if s := strings.TrimSpace(line); s != "" {
-				logFn("[NAND-AUDIT] " + s)
+	audit, err := c.scanNANDReadOnly(logFn)
+	if err != nil {
+		return hw, &NANDAuditError{Detail: err.Error()}
+	}
+	if finding := audit.eccError(); finding != nil {
+		if folders := cleanHistoryDirs(historicalBackup...); len(folders) != 0 {
+			finding.SearchedFolder = strings.Join(folders, "; ")
+			var reasons []string
+			matched := ""
+			for _, folder := range folders {
+				m, reason := c.proveHistoricalECC(folder, audit)
+				if m != "" {
+					matched = m
+					break
+				}
+				if reason != "" {
+					reasons = append(reasons, reason)
+				}
+			}
+			if matched != "" {
+				finding.Detail += " Pola ECC cocok dengan backup historis terverifikasi (" + matched + ")."
+				if logFn != nil {
+					logFn("[BACKUP-HISTORIS] Pola kerusakan identik dengan backup terverifikasi (" + matched +
+						") ? kerusakan lama, bukan kerusakan baru.")
+				}
+			} else {
+				finding.ProofReason = strings.Join(reasons, "; ")
+				if logFn != nil {
+					logFn("[BACKUP-HISTORIS] " + finding.ProofReason)
+				}
 			}
 		}
-		if errStr != "" {
-			logFn("[NAND-AUDIT-STDERR] " + errStr)
-		}
+		return hw, finding
 	}
-	if err != nil || audCode != 0 {
-		return hw, fmt.Errorf("audit O_RDONLY NAND mtd0..mtd3 gagal (exit=%d, stderr=%q): %w", audCode, errStr, err)
-	}
-	if !strings.Contains(outStr, "NAND_AUDIT_RO_OK") {
-		return hw, fmt.Errorf("audit O_RDONLY NAND tidak selesai bersih (exit=%d, stdout=%q)", audCode, outStr)
-	}
-	// Verify mtd1 actually contains valid UBI EC headers (proves readable Clova UBIFS partition)
-	goodEC := parseInlineKeyInt(outStr, "good_ec=")
-	if goodEC <= 0 {
-		return hw, fmt.Errorf("header UBI# pada /dev/mtd1ro tidak ditemukan (good_ec=%d) — periksa kondisi NAND mtd1", goodEC)
-	}
-	// Verify no new uncorrectable ECC failures occurred during the O_RDONLY EC header scan
-	ecEccErr := parseInlineKeyInt(outStr, "ec_ecc_err=")
-	if ecEccErr > 0 {
-		return hw, fmt.Errorf("terdeteksi %d blok dengan ECC error pada header EC mtd1 — jalankan Backup Lengkap mtd0..mtd3 sebelum tindakan apa pun", ecEccErr)
+	if audit.goodHeaders == 0 {
+		return hw, &NANDAuditError{Detail: "Audit NAND mtd1 tidak menemukan header UBI EC yang valid."}
 	}
 	if logFn != nil {
-		logFn(fmt.Sprintf("[TEST] PASS: RAM Boot + USB + RNDIS + SSH + Hardware AXG + Audit O_RDONLY mtd0..mtd3 LULUS (good_ec=%d, 0 ubiattach, 0 byte ditulis ke NAND).", goodEC))
+		logFn("[TEST] Lulus: RAM Linux dan audit NAND read-only. Tidak ada penulisan NAND.")
 	}
 	return hw, nil
-}
-
-func parseInlineKeyInt(text, key string) int {
-	idx := strings.Index(text, key)
-	if idx < 0 {
-		return 0
-	}
-	return parseFirstInt(text[idx+len(key):])
 }
 
 type mtdDumpSpec struct {
@@ -770,7 +933,7 @@ fi
 	}
 	man := BackupManifest{
 		CreatedUTC: time.Now().UTC().Format(time.RFC3339),
-		Edition:    "Clova Xiaozhi Edition v1.0 Full NAND Recovery Backup (mtd0..mtd3 ECC + RAW+OOB + UBIFS)",
+		Edition:    edition.Name + " Full NAND Recovery Backup (mtd0..mtd3 ECC + RAW+OOB + UBIFS)",
 		Hardware:   *hw,
 		Files:      filesHash,
 	}
@@ -788,6 +951,7 @@ fi
 		logFn(fmt.Sprintf("[BACKUP-FULL] VERIFIKASI LENGKAP LULUS: %d/10 file SHA256 OK + laporan audit di nand-audit.txt!", len(verifiedMap)))
 	}
 	return &BackupReceipt{
+		owner:               c,
 		Dir:                 outDir,
 		Verified:            true,
 		HasRawRO:            true,
@@ -1043,7 +1207,7 @@ fi
 	}
 	man := BackupManifest{
 		CreatedUTC: time.Now().UTC().Format(time.RFC3339),
-		Edition:    "Clova Xiaozhi Edition v1.0 Installer Backup",
+		Edition:    edition.Name + " Installer Backup",
 		Hardware:   *hw,
 		Files:      filesHash,
 	}
@@ -1146,17 +1310,40 @@ func (c *Client) streamRemoteToLocalFileWithStderr(remoteCmd, localPath string, 
 	return hex.EncodeToString(h.Sum(nil)), total, stderr.String(), nil
 }
 
-// BuildWPAConf builds a valid wpa_supplicant config for 2.4 GHz WPA2/WPA3-transition Wi-Fi.
+// WiFiProfile matches clova-wifi's on-device /etc/xiaozhi/wifi-profiles.json schema:
+// lowercase hex-encoded raw SSID bytes and lowercase 64-hex PBKDF2-HMAC-SHA1 PSK
+// (empty string for open networks).
+type WiFiProfile struct {
+	SSID string
+	PSK  string
+}
+
+// EncodeWiFiProfile encodes an SSID and optional WPA-PSK passphrase identically
+// to the proven on-device clova-wifi portal AP (hex SSID + PBKDF2-SHA1 4096x32 PSK).
+func EncodeWiFiProfile(ssid, password string) WiFiProfile {
+	p := WiFiProfile{SSID: hex.EncodeToString([]byte(ssid))}
+	if password != "" {
+		p.PSK = hex.EncodeToString(pbkdf2.Key([]byte(password), []byte(ssid), 4096, 32, sha1.New))
+	}
+	return p
+}
+
+// BuildWiFiProfilesJSON builds /etc/xiaozhi/wifi-profiles.json in the exact JSON
+// schema consumed by clova-wifi (proven portal AP format).
+func BuildWiFiProfilesJSON(ssid, password string) ([]byte, error) {
+	return json.Marshal([]WiFiProfile{EncodeWiFiProfile(ssid, password)})
+}
+
+// BuildWPAConf builds /etc/xiaozhi/wpa_clova.conf using the exact proven portal
+// AP network block format (hex SSID, scan_ssid=1, raw 64-hex PBKDF2 PSK or NONE)
+// so special characters, UTF-8 SSIDs, hidden SSIDs, and symbol passwords work
+// reliably on stock Naver wpa_supplicant without storing plaintext passwords.
 func BuildWPAConf(ssid, password string) string {
-	esc := func(s string) string {
-		s = strings.ReplaceAll(s, `\`, `\\`)
-		s = strings.ReplaceAll(s, `"`, `\"`)
-		return s
+	p := EncodeWiFiProfile(ssid, password)
+	if p.PSK == "" {
+		return fmt.Sprintf("ctrl_interface=/var/run/wpa_supplicant\nupdate_config=1\n\nnetwork={\nssid=%s\nscan_ssid=1\nkey_mgmt=NONE\n}\n", p.SSID)
 	}
-	if password == "" {
-		return fmt.Sprintf("ctrl_interface=/var/run/wpa_supplicant\nupdate_config=1\n\nnetwork={\n\tssid=\"%s\"\n\tkey_mgmt=NONE\n}\n", esc(ssid))
-	}
-	return fmt.Sprintf("ctrl_interface=/var/run/wpa_supplicant\nupdate_config=1\n\nnetwork={\n\tssid=\"%s\"\n\tpsk=\"%s\"\n\tkey_mgmt=WPA-PSK\n}\n", esc(ssid), esc(password))
+	return fmt.Sprintf("ctrl_interface=/var/run/wpa_supplicant\nupdate_config=1\n\nnetwork={\nssid=%s\nscan_ssid=1\nkey_mgmt=WPA-PSK\npsk=%s\n}\n", p.SSID, p.PSK)
 }
 
 // BuildConfigJSON generates clean /etc/xiaozhi/config.json with xiaozhi.me defaults and optional integrations.
@@ -1178,6 +1365,70 @@ func BuildConfigJSON(cfg UserConfig) ([]byte, error) {
 	return json.MarshalIndent(doc, "", "  ")
 }
 
+// WakeWordOptions are the models the firmware ships in /opt/mww/model. Only one
+// is ever loaded by the wake word engine, so CPU and RAM stay flat.
+var WakeWordOptions = []struct {
+	Name  string
+	Label string
+}{
+	{Name: "alexa", Label: "Alexa (bawaan)"},
+	{Name: "jarvis", Label: "Jarvis"},
+}
+
+// NormalizeWakeWord maps a user-supplied value onto a shipped model. An empty
+// value means "keep the built-in default".
+func NormalizeWakeWord(raw string) (string, error) {
+	value := strings.ToLower(strings.TrimSpace(raw))
+	if value == "" || value == DefaultWakeWord {
+		return "", nil
+	}
+	for _, option := range WakeWordOptions {
+		if value == option.Name {
+			return option.Name, nil
+		}
+	}
+	return "", fmt.Errorf("kata pemicu %q tidak tersedia pada firmware ini", strings.TrimSpace(raw))
+}
+
+// BuildWakeWordJSON renders the file the firmware client reads on start-up.
+func BuildWakeWordJSON(name string) ([]byte, error) {
+	normalized, err := NormalizeWakeWord(name)
+	if err != nil {
+		return nil, err
+	}
+	if normalized == "" {
+		return nil, nil
+	}
+	return json.MarshalIndent(map[string]any{"wake_word": normalized}, "", "  ")
+}
+
+// applyWakeWordOnMountedSys writes the chosen wake word into the mounted system
+// partition. The default is represented by the absence of the file, so the
+// firmware keeps its built-in fallback.
+func (c *Client) applyWakeWordOnMountedSys(cfg UserConfig, logFn LogFunc) error {
+	payload, err := BuildWakeWordJSON(cfg.WakeWord)
+	if err != nil {
+		return err
+	}
+	if payload == nil {
+		if _, err := c.Run(fmt.Sprintf("rm -f '%s'", "/mnt/sys"+WakeWordConfigPath)); err != nil {
+			return err
+		}
+		if logFn != nil {
+			logFn("[CFG] Kata pemicu memakai bawaan firmware (Alexa).")
+		}
+		return nil
+	}
+	if err := c.writeRemoteFile("/mnt/sys"+WakeWordConfigPath, append(payload, '\n'), "0600"); err != nil {
+		return err
+	}
+	normalized, _ := NormalizeWakeWord(cfg.WakeWord)
+	if logFn != nil {
+		logFn(fmt.Sprintf("[CFG] Kata pemicu '%s' disimpan (0600).", normalized))
+	}
+	return nil
+}
+
 func GenerateUUIDv4() string {
 	var b [16]byte
 	_, _ = rand.Read(b[:])
@@ -1188,18 +1439,10 @@ func GenerateUUIDv4() string {
 }
 
 func (c *Client) writeRemoteFile(remotePath string, content []byte, mode string) error {
-	sess, err := c.sshClient.NewSession()
-	if err != nil {
-		return err
-	}
-	defer sess.Close()
-	sess.Stdin = bytes.NewReader(content)
-	var stdout, stderr bytes.Buffer
-	sess.Stdout = &stdout
-	sess.Stderr = &stderr
 	cmd := fmt.Sprintf("mkdir -p \"$(dirname '%s')\" && cat > '%s' && chmod %s '%s'", remotePath, remotePath, mode, remotePath)
-	if err := sess.Run(cmd); err != nil {
-		return fmt.Errorf("gagal menulis %s: %v (stdout=%q stderr=%q)", remotePath, err, strings.TrimSpace(stdout.String()), strings.TrimSpace(stderr.String()))
+	stdout, stderr, _, err := c.RunDetailedWithStdin(cmd, bytes.NewReader(content))
+	if err != nil {
+		return fmt.Errorf("gagal menulis %s: %v (stdout=%q stderr=%q)", remotePath, err, strings.TrimSpace(string(stdout)), strings.TrimSpace(string(stderr)))
 	}
 	return nil
 }
@@ -1215,13 +1458,20 @@ func (c *Client) applyUserConfigOnMountedSys(cfg UserConfig, freshClientID bool,
 		}
 	}
 
-	if strings.TrimSpace(cfg.WiFiSSID) != "" {
-		wpa := BuildWPAConf(strings.TrimSpace(cfg.WiFiSSID), cfg.WiFiPassword)
+	if ssid := strings.TrimSpace(cfg.WiFiSSID); ssid != "" {
+		wpa := BuildWPAConf(ssid, cfg.WiFiPassword)
 		if err := c.writeRemoteFile("/mnt/sys/etc/xiaozhi/wpa_clova.conf", []byte(wpa), "0600"); err != nil {
 			return err
 		}
+		profilesJSON, err := BuildWiFiProfilesJSON(ssid, cfg.WiFiPassword)
+		if err != nil {
+			return err
+		}
+		if err := c.writeRemoteFile("/mnt/sys"+WiFiProfilesPath, profilesJSON, "0600"); err != nil {
+			return err
+		}
 		if logFn != nil {
-			logFn(fmt.Sprintf("[CFG] Konfigurasi Wi-Fi '%s' disimpan (0600).", strings.TrimSpace(cfg.WiFiSSID)))
+			logFn(fmt.Sprintf("[CFG] Konfigurasi Wi-Fi '%s' disimpan (wpa_clova.conf & wifi-profiles.json, 0600).", ssid))
 		}
 	}
 
@@ -1229,7 +1479,7 @@ func (c *Client) applyUserConfigOnMountedSys(cfg UserConfig, freshClientID bool,
 	if err != nil {
 		return err
 	}
-	if err := c.writeRemoteFile("/mnt/sys/etc/xiaozhi/config.json", append(cfgBytes, '\n'), "0644"); err != nil {
+	if err := c.writeRemoteFile("/mnt/sys/etc/xiaozhi/config.json", append(cfgBytes, '\n'), "0600"); err != nil {
 		return err
 	}
 	if logFn != nil {
@@ -1238,6 +1488,12 @@ func (c *Client) applyUserConfigOnMountedSys(cfg UserConfig, freshClientID bool,
 		} else {
 			logFn("[CFG] Mode Xiaozhi/Tenclass + Optional Device Plane diterapkan.")
 		}
+	}
+
+	// The wake word lives in its own file so config.json — Genius MCP and Device
+	// Plane included — is never rewritten when the choice changes.
+	if err := c.applyWakeWordOnMountedSys(cfg, logFn); err != nil {
+		return err
 	}
 
 	if cfg.EnableSSH && strings.TrimSpace(cfg.SSHPublicKey) != "" {
@@ -1283,6 +1539,9 @@ func (c *Client) streamTarGzToMountedSys(tarGzPath string, prog ProgressFunc, st
 	}
 	defer gz.Close()
 
+	if c.sshClient == nil {
+		return fmt.Errorf("koneksi SSH belum terbuka")
+	}
 	sess, err := c.sshClient.NewSession()
 	if err != nil {
 		return err
@@ -1339,133 +1598,208 @@ func (c *Client) streamTarGzToMountedSys(tarGzPath string, prog ProgressFunc, st
 	return nil
 }
 
-// FreshInstall flashes Clova Xiaozhi Edition v1.0 cleanly onto mtd1 (ubi0_0) ONLY.
-// BACKEND ENFORCED: Strictly refuses to touch mtd1 unless backupReceipt is non-nil and
-// passes live SHA256SUMS.txt verification on disk. NEVER touches mtd0, mtd2, or mtd3.
-func (c *Client) FreshInstall(rootfsTarGz string, backupReceipt *BackupReceipt, cfg UserConfig, prog ProgressFunc, logFn LogFunc) error {
-	if err := VerifyBackupReceipt(backupReceipt, false); err != nil {
-		return err
+// DeviceMACFromCheckpoint reads the unit's own wlan MAC back out of the
+// checkpoint the installer just made of that unit.
+//
+// It exists because the RAM-boot session cannot answer the question: the
+// initrd carries only the RNDIS gadget modules, so there is no wlan0 to read
+// and /sys/class/net/wlan0/address comes back empty. Without this the run ends
+// with no idea which unit it touched, and a later LAN scan has nothing to match
+// on — which is how the installer once pointed at a different Clova.
+//
+// The device's own record is used, not a value derived here: /etc/xiaozhi/
+// device_id is what the unit wrote about itself. It is read from the verified
+// config checkpoint first (small, and always present for an update), falling
+// back to the system backup for a fresh install, where no config checkpoint is
+// taken. Empty means the unit has never been activated and has no record.
+func DeviceMACFromCheckpoint(receipt *BackupReceipt) string {
+	if receipt == nil {
+		return ""
 	}
-	if logFn != nil {
-		logFn("[GUARD] Backend mengonfirmasi backup original terverifikasi SHA256 di: " + backupReceipt.Dir)
-		logFn("[FLASH] Menyiapkan partisi mtd1 ('system' UBIFS) untuk Fresh Install...")
+	const member = "etc/xiaozhi/device_id"
+	for _, name := range []string{"user-config-checkpoint.tar.gz", "mtd1-system-backup.tar.gz"} {
+		mac := readTarGzMember(filepath.Join(receipt.Dir, name), member)
+		if mac = normalizeRealWiFiMAC(mac); mac != "" {
+			return mac
+		}
 	}
-	_, err := c.Run(`
-set -e
-umount /mnt/sys 2>/dev/null || true
-ubidetach -m 1 2>/dev/null || true
-ubiattach -m 1
-mkdir -p /mnt/sys
-mount -t ubifs /dev/ubi0_0 /mnt/sys
-rm -rf /mnt/sys/*
-`)
-	if err != nil {
-		return fmt.Errorf("gagal menyiapkan mtd1: %w", err)
-	}
-
-	if logFn != nil {
-		logFn("[FLASH] Menulis firmware Clova Xiaozhi Edition v1.0 ke mtd1...")
-	}
-	if err := c.streamTarGzToMountedSys(rootfsTarGz, prog, "Flash Firmware"); err != nil {
-		return err
-	}
-
-	if err := c.applyUserConfigOnMountedSys(cfg, true, logFn); err != nil {
-		return err
-	}
-
-	if logFn != nil {
-		logFn("[VERIFY] Memverifikasi komponen inti pada NAND mtd1 & melakukan sync...")
-	}
-	_, err = c.Run(`
-set -e
-for f in \
-  /mnt/sys/usr/local/bin/clova-xiaozhi-v2 \
-  /mnt/sys/usr/local/bin/clova-led \
-  /mnt/sys/etc/init.d/S99xiaozhi \
-  /mnt/sys/opt/bt/lib/ladspa/clova_bt_eq.so \
-  /mnt/sys/opt/mww/model/alexa.tflite \
-  /mnt/sys/opt/xiaozhi/sounds/greet.raw; do
-  [ -s "$f" ] || { echo "MISSING: $f"; exit 1; }
-done
-mkdir -p /mnt/sys/etc/xiaozhi /mnt/sys/tmp /mnt/sys/proc /mnt/sys/sys /mnt/sys/dev /mnt/sys/run /mnt/sys/bkupgrade
-sync
-umount /mnt/sys
-ubidetach -m 1 2>/dev/null || true
-echo "FRESH_INSTALL_VERIFIED"
-(sleep 1; reboot -f) >/dev/null 2>&1 &
-`)
-	if err != nil {
-		return fmt.Errorf("verifikasi pasca-flash gagal: %w", err)
-	}
-	if logFn != nil {
-		logFn("[DONE] Fresh Install Clova Xiaozhi Edition v1.0 BERHASIL! Clova sedang reboot...")
-	}
-	return nil
+	return ""
 }
 
-// UpdateFirmware updates Clova rootfs on mtd1 while preserving user Wi-Fi, Xiaozhi activation,
-// config.json, SSH keys, and Bluetooth pairings intact.
-// BACKEND ENFORCED: Requires a SHA256-verified checkpoint of BOTH firmware (mtd1) AND user config
-// on local PC disk before wiping/writing mtd1.
-func (c *Client) UpdateFirmware(rootfsTarGz string, checkpoint *BackupReceipt, prog ProgressFunc, logFn LogFunc) error {
-	if err := VerifyBackupReceipt(checkpoint, true); err != nil {
-		return err
+// readTarGzMember returns the contents of one member, or "" when the archive or
+// the member is absent. It stops at the member instead of reading the whole
+// archive, so the 140 MB system backup is not decompressed for one small file.
+func readTarGzMember(path, member string) string {
+	f, err := os.Open(path)
+	if err != nil {
+		return ""
 	}
-	if logFn != nil {
-		logFn("[GUARD] Backend mengonfirmasi checkpoint firmware & konfigurasi terverifikasi SHA256 di: " + checkpoint.Dir)
-		logFn("[UPDATE] Mengamankan konfigurasi pengguna (/etc/xiaozhi, SSH, Bluetooth) ke RAM...")
+	defer f.Close()
+	zr, err := gzip.NewReader(f)
+	if err != nil {
+		return ""
 	}
-	_, err := c.Run(`
+	defer zr.Close()
+	tr := tar.NewReader(zr)
+	for {
+		hdr, err := tr.Next()
+		if err != nil {
+			return ""
+		}
+		if strings.TrimPrefix(strings.TrimPrefix(hdr.Name, "./"), "/") != member {
+			continue
+		}
+		b, err := io.ReadAll(io.LimitReader(tr, 128))
+		if err != nil {
+			return ""
+		}
+		return string(b)
+	}
+}
+
+// normalizeDeviceMAC accepts only a plausible MAC, so a placeholder or a
+// half-written file can never be mistaken for the unit's identity.
+func normalizeDeviceMAC(raw string) string {
+	mac := strings.ToLower(strings.ReplaceAll(strings.TrimSpace(raw), "-", ":"))
+	if !macPattern.MatchString(mac) {
+		return ""
+	}
+	return mac
+}
+
+// normalizeRealWiFiMAC validates format and hardware provenance of a Wi-Fi MAC:
+// it rejects empty, malformed, zero, broadcast, multicast (bit 0x01), and
+// locally-administered virtual MACs (bit 0x02, e.g. USB RNDIS gadget usb0).
+func normalizeRealWiFiMAC(raw string) string {
+	mac := normalizeDeviceMAC(raw)
+	if isPlaceholderWiFiMAC(mac) {
+		return ""
+	}
+	b, err := hex.DecodeString(mac[:2])
+	if err != nil || len(b) != 1 {
+		return ""
+	}
+	if (b[0] & 0x03) != 0 {
+		return ""
+	}
+	return mac
+}
+
+// NormalizeRealWiFiMAC exposes real hardware Wi-Fi MAC validation for callers
+// and regression tests.
+func NormalizeRealWiFiMAC(raw string) string {
+	return normalizeRealWiFiMAC(raw)
+}
+
+// ProbeDeviceWiFiMACReadOnly reads the live USB unit's real Wi-Fi MAC from
+// validated sources (wlan0 sysfs first, then read-only /mnt/sys/etc/xiaozhi/device_id),
+// rejecting virtual RNDIS usb0 MACs and malformed/placeholder strings. Never
+// writes to NAND.
+func (c *Client) ProbeDeviceWiFiMACReadOnly() (string, string) {
+	if c == nil {
+		return "", ""
+	}
+	out, _, code, err := c.RunDetailed(`
 set -e
+if [ -r /sys/class/net/wlan0/address ]; then
+  echo "WLAN0=$(cat /sys/class/net/wlan0/address 2>/dev/null || true)"
+fi
 umount /mnt/sys 2>/dev/null || true
 ubidetach -m 1 2>/dev/null || true
-ubiattach -m 1
-mkdir -p /mnt/sys /tmp/clova-keep
-rm -rf /tmp/clova-keep/*
-mount -t ubifs /dev/ubi0_0 /mnt/sys
-[ -d /mnt/sys/etc/xiaozhi ] && cp -a /mnt/sys/etc/xiaozhi /tmp/clova-keep/xiaozhi || true
-[ -f /mnt/sys/etc/xiaozhi-client-id ] && cp -a /mnt/sys/etc/xiaozhi-client-id /tmp/clova-keep/ || true
-[ -d /mnt/sys/etc/dropbear ] && cp -a /mnt/sys/etc/dropbear /tmp/clova-keep/dropbear || true
-[ -d /mnt/sys/root/.ssh ] && cp -a /mnt/sys/root/.ssh /tmp/clova-keep/root_ssh || true
-[ -d /mnt/sys/var/lib/bluetooth ] && cp -a /mnt/sys/var/lib/bluetooth /tmp/clova-keep/bluetooth || true
-rm -rf /mnt/sys/*
+if ubiattach -m 1 >/dev/null 2>&1; then
+  mkdir -p /mnt/sys
+  if mount -t ubifs -o ro /dev/ubi0_0 /mnt/sys >/dev/null 2>&1; then
+    if [ -f /mnt/sys/etc/xiaozhi/device_id ] && [ ! -L /mnt/sys/etc/xiaozhi/device_id ]; then
+      echo "DEVID=$(head -c 64 /mnt/sys/etc/xiaozhi/device_id 2>/dev/null || true)"
+    fi
+    umount /mnt/sys 2>/dev/null || true
+  fi
+  ubidetach -m 1 2>/dev/null || true
+fi
 `)
-	if err != nil {
-		return fmt.Errorf("gagal menyiapkan update firmware: %w", err)
+	if err != nil || code != 0 {
+		return "", ""
 	}
+	var wlanMAC, devIDMAC string
+	for _, line := range strings.Split(string(out), "\n") {
+		line = strings.TrimSpace(line)
+		if v, ok := strings.CutPrefix(line, "WLAN0="); ok {
+			wlanMAC = normalizeRealWiFiMAC(v)
+		} else if v, ok := strings.CutPrefix(line, "DEVID="); ok {
+			devIDMAC = normalizeRealWiFiMAC(v)
+		}
+	}
+	if wlanMAC != "" {
+		return wlanMAC, "wlan0"
+	}
+	if devIDMAC != "" {
+		return devIDMAC, "mtd1:/etc/xiaozhi/device_id"
+	}
+	return "", ""
+}
 
-	if logFn != nil {
-		logFn("[UPDATE] Menulis firmware baru ke mtd1...")
-	}
-	if err := c.streamTarGzToMountedSys(rootfsTarGz, prog, "Update Firmware"); err != nil {
-		return err
-	}
+var macPattern = regexp.MustCompile(`^[0-9a-f]{2}(:[0-9a-f]{2}){5}$`)
 
-	if logFn != nil {
-		logFn("[UPDATE] Mengembalikan konfigurasi Wi-Fi, aktivasi Xiaozhi, dan pairing Bluetooth pengguna...")
-	}
-	_, err = c.Run(`
-set -e
-mkdir -p /mnt/sys/etc/xiaozhi /mnt/sys/root /mnt/sys/var/lib /mnt/sys/tmp /mnt/sys/proc /mnt/sys/sys /mnt/sys/dev /mnt/sys/run /mnt/sys/bkupgrade
-[ -d /tmp/clova-keep/xiaozhi ] && cp -a /tmp/clova-keep/xiaozhi/. /mnt/sys/etc/xiaozhi/ || true
-[ -f /tmp/clova-keep/xiaozhi-client-id ] && cp -a /tmp/clova-keep/xiaozhi-client-id /mnt/sys/etc/ || true
-[ -d /tmp/clova-keep/dropbear ] && cp -a /tmp/clova-keep/dropbear/. /mnt/sys/etc/dropbear/ || true
-[ -d /tmp/clova-keep/root_ssh ] && { mkdir -p /mnt/sys/root/.ssh; cp -a /tmp/clova-keep/root_ssh/. /mnt/sys/root/.ssh/; chmod 0700 /mnt/sys/root/.ssh; } || true
-[ -d /tmp/clova-keep/bluetooth ] && { mkdir -p /mnt/sys/var/lib/bluetooth; cp -a /tmp/clova-keep/bluetooth/. /mnt/sys/var/lib/bluetooth/; } || true
-sync
-umount /mnt/sys
-ubidetach -m 1 2>/dev/null || true
-echo "UPDATE_DONE"
-(sleep 1; reboot -f) >/dev/null 2>&1 &
-`)
-	if err != nil {
-		return fmt.Errorf("gagal mengembalikan konfigurasi pengguna setelah update: %w", err)
-	}
-	if logFn != nil {
-		logFn("[DONE] Update Firmware BERHASIL tanpa menghapus konfigurasi pengguna! Clova sedang reboot...")
-	}
-	return nil
+// VendorTreePath is the stock vendor firmware tree. It is the part of the
+// rootfs this project does not own and must not redistribute, so a Tier 4
+// package ships none of it and takes the device's own copy instead.
+const VendorTreePath = "system/workdir"
+
+// VendorTreeRequired are the only files under VendorTreePath the boot chain
+// reaches: /etc/init.d/S05linkplay.sh sources evn_amlogic.sh, which copies
+// lib/alsa to /tmp as the ALSA config and misc/config as the mplayer home.
+// Everything else in the tree is read by vendor binaries this project never
+// starts, so the tree can be smaller than the stock one and still boot.
+var VendorTreeRequired = []string{
+	"system/workdir/evn_amlogic.sh",
+	"system/workdir/misc/config",
+	"system/workdir/lib/alsa/alsa.conf",
+}
+
+// vendorRequireList renders VendorTreeRequired as a shell word list.
+func vendorRequireList() string {
+	return " " + strings.Join(VendorTreeRequired, " ")
+}
+
+// vendorKeepScript moves the device's own vendor tree aside and refuses the
+// update outright when the files the boot chain reads are not there. It runs
+// before anything is wiped, so a device that cannot supply the tree is left
+// untouched rather than flashed with a rootfs that cannot configure ALSA.
+//
+// The move is a rename inside the same filesystem, not a copy: the stock tree
+// is ~48 MB and does not fit in the RAM boot session's tmpfs. /mnt/sys/* does
+// not match a dotfile, so .clova-vendor survives the wipe that follows.
+func vendorKeepScript() string {
+	return `
+# Tier 4: this package ships no vendor tree, so the device's own tree is the
+# only copy. A run interrupted between the park and the restore leaves the tree
+# at .clova-vendor with system/workdir gone, so put it back first and a retry
+# heals instead of refusing.
+if [ ! -e /mnt/sys/system/workdir ] && [ -e /mnt/sys/.clova-vendor ]; then
+  mkdir -p /mnt/sys/system
+  mv /mnt/sys/.clova-vendor /mnt/sys/system/workdir
+fi
+rm -rf /mnt/sys/.clova-vendor
+# Refuse before wiping if the files the boot chain reads are absent.
+for f in` + vendorRequireList() + `; do
+  [ -e "/mnt/sys/$f" ] || { echo "VENDOR_TREE_MISSING:$f"; exit 1; }
+done
+mv /mnt/sys/system/workdir /mnt/sys/.clova-vendor
+`
+}
+
+// vendorRestoreScript puts the device's own vendor tree back over the newly
+// written rootfs and re-checks it, so a restore that silently did nothing is
+// caught here instead of at the next boot.
+func vendorRestoreScript() string {
+	return `
+rm -rf /mnt/sys/system/workdir
+mkdir -p /mnt/sys/system
+mv /mnt/sys/.clova-vendor /mnt/sys/system/workdir
+for f in` + vendorRequireList() + `; do
+  [ -e "/mnt/sys/$f" ] || { echo "VENDOR_TREE_LOST:$f"; exit 1; }
+done
+`
 }
 
 // ConfigureOnly updates Wi-Fi, OTA/MCP/Device Plane config, and optional SSH without reflashing rootfs.
@@ -1508,12 +1842,84 @@ ubidetach -m 1 2>/dev/null || true
 
 // RestoreOriginalFirmware restores a previously verified backup folder (mtd1-system-backup.tar.gz)
 // back onto mtd1 without touching mtd0, mtd2, or mtd3.
+// ResolveRestoreBackupDir resolves a selected folder to a concrete backup
+// directory containing SHA256SUMS.txt and mtd1-system-backup.tar.gz.
+func ResolveRestoreBackupDir(selectedDir string) (string, error) {
+	selectedDir = strings.TrimSpace(selectedDir)
+	if selectedDir == "" {
+		return "", fmt.Errorf("pilih folder backup original (berisi mtd1-system-backup.tar.gz & SHA256SUMS.txt) terlebih dahulu")
+	}
+	if isRegularFile(filepath.Join(selectedDir, backupManifestName)) {
+		return selectedDir, nil
+	}
+	entries, err := os.ReadDir(selectedDir)
+	if err != nil {
+		return "", fmt.Errorf("gagal membaca folder backup %s: %w", selectedDir, err)
+	}
+	var names []string
+	for _, entry := range entries {
+		if entry.IsDir() {
+			names = append(names, entry.Name())
+		}
+	}
+	sort.Sort(sort.Reverse(sort.StringSlice(names)))
+
+	var matches, fullMatches []string
+	for _, name := range names {
+		dir := filepath.Join(selectedDir, name)
+		if !isRegularFile(filepath.Join(dir, backupManifestName)) || !isRegularFile(filepath.Join(dir, system121)) {
+			continue
+		}
+		matches = append(matches, dir)
+		if isRegularFile(filepath.Join(dir, "mtd2-ecc.bin")) || strings.HasPrefix(name, "clova-full-backup-") {
+			fullMatches = append(fullMatches, dir)
+		}
+	}
+	switch len(matches) {
+	case 0:
+		return "", fmt.Errorf("tidak ditemukan %s dan %s di %s maupun di subfolder backup langsung di dalamnya", backupManifestName, system121, selectedDir)
+	case 1:
+		return matches[0], nil
+	default:
+		if len(fullMatches) == 1 {
+			return fullMatches[0], nil
+		}
+		shown := make([]string, 0, len(matches))
+		for i, m := range matches {
+			if i >= 5 {
+				shown = append(shown, fmt.Sprintf("+%d lagi", len(matches)-5))
+				break
+			}
+			shown = append(shown, filepath.Base(m))
+		}
+		return "", fmt.Errorf("ditemukan %d subfolder backup di %s (%s) ? pilih langsung subfolder backup spesifik yang ingin di-restore agar tidak salah unit/waktu",
+			len(matches), selectedDir, strings.Join(shown, ", "))
+	}
+}
+
 func (c *Client) RestoreOriginalFirmware(backupDir string, prog ProgressFunc, logFn LogFunc) error {
+	resolved, err := ResolveRestoreBackupDir(backupDir)
+	if err != nil {
+		return fmt.Errorf("verifikasi folder backup GAGAL ? restore dibatalkan demi keamanan: %w", err)
+	}
+	if resolved != backupDir && logFn != nil {
+		logFn(fmt.Sprintf("[RESTORE] Subfolder backup terdeteksi otomatis: %s", resolved))
+	}
+	backupDir = resolved
 	if logFn != nil {
 		logFn(fmt.Sprintf("[RESTORE] Memverifikasi SHA256SUMS.txt di folder backup: %s", backupDir))
 	}
-	if _, err := VerifySHA256SumsFile(backupDir, "SHA256SUMS.txt"); err != nil {
+	sums, err := VerifySHA256SumsFile(backupDir, "SHA256SUMS.txt")
+	if err != nil {
 		return fmt.Errorf("verifikasi integritas backup GAGAL — restore dibatalkan demi keamanan: %w", err)
+	}
+	if len(sums[system121]) != 64 {
+		return fmt.Errorf("arsip sistem tidak terverifikasi")
+	}
+	if _, ok := sums["mtd2-ecc.bin"]; ok {
+		if err := c.matchFresh(backupDir); err != nil {
+			return err
+		}
 	}
 	tarPath := filepath.Join(backupDir, "mtd1-system-backup.tar.gz")
 	if _, err := os.Stat(tarPath); err != nil {
@@ -1523,14 +1929,14 @@ func (c *Client) RestoreOriginalFirmware(backupDir string, prog ProgressFunc, lo
 	if logFn != nil {
 		logFn("[RESTORE] SHA256 backup VALID! Menyiapkan partisi mtd1 untuk restore...")
 	}
-	_, err := c.Run(`
+	_, err = c.Run(`
 set -e
 umount /mnt/sys 2>/dev/null || true
 ubidetach -m 1 2>/dev/null || true
 ubiattach -m 1
 mkdir -p /mnt/sys
 mount -t ubifs /dev/ubi0_0 /mnt/sys
-rm -rf /mnt/sys/*
+rm -rf /mnt/sys/* /mnt/sys/.cg-new /mnt/sys/.cg-old /mnt/sys/.hashes
 `)
 	if err != nil {
 		return fmt.Errorf("gagal menyiapkan mtd1 untuk restore: %w", err)

@@ -20,9 +20,9 @@ func IsSSHReachable() bool {
 }
 
 func FindClovaRNDISAdapter() (string, error) {
-	return "", fmt.Errorf("auto-konfigurasi RNDIS hanya berjalan di Windows dan Linux")
+	return "", fmt.Errorf("auto-konfigurasi RNDIS hanya berjalan di Windows 10/11")
 }
 
 func ConfigureRNDIS(ctx context.Context, logFn func(string)) error {
-	return fmt.Errorf("auto-konfigurasi RNDIS hanya berjalan di Windows dan Linux")
+	return fmt.Errorf("auto-konfigurasi RNDIS hanya berjalan di Windows 10/11")
 }

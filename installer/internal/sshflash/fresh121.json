@@ -1,0 +1,2641 @@
+{
+ "F": {
+  "etc/bluetooth/BCM4345C0.hcd": {
+   "H": "d657de90cbc6e39589688881bbbc39599c4c1d0dac064cbfb1390fa0da6f3fb7",
+   "M": 420,
+   "S": "etc/bluetooth/BCM4345C0.hcd"
+  },
+  "etc/clova-release": {
+   "H": "86947a79e944ab183ad58e3efe76a6029a2566189073d756306dcde26b517a4e",
+   "M": 420,
+   "S": ""
+  },
+  "etc/fstab": {
+   "H": "88bce03fde9fa91c52ba2610683ae16393dedd0df5e727eb77a22e8302cca279",
+   "M": 493,
+   "S": "etc/fstab"
+  },
+  "etc/group": {
+   "H": "dba2a027a5fea7efdd9d02dc6a7b661949bb83ab81cbea262a4e6a2fd5018b4c",
+   "M": 420,
+   "S": ""
+  },
+  "etc/hostname": {
+   "H": "d72f55be9f80f0f66cbc90794371f7977fd741624acdfe8a5244b59af1d28159",
+   "M": 420,
+   "S": ""
+  },
+  "etc/hosts": {
+   "H": "bfb5cdb555236299313e705e0e4686e80bebcd9425cefbf7e7efbdf65dd29bdd",
+   "M": 420,
+   "S": ""
+  },
+  "etc/init.d/S10mdev": {
+   "H": "1c992f3ebcee54bbe06f1e191188a0af7d38fcd5188f045472b1047c24d8e9c1",
+   "M": 493,
+   "S": "etc/init.d/S10mdev"
+  },
+  "etc/init.d/S55dropbear": {
+   "H": "96b17b1ced312aed7252f495f45d73c67a5b416e2c9fb781f0399fce2bb2c18a",
+   "M": 493,
+   "S": ""
+  },
+  "etc/init.d/S99xiaozhi": {
+   "H": "2b59c285df6ca817a71afbf90e0bb67c7fd295bd0ce9ae44e53b909839ac6c61",
+   "M": 493,
+   "S": ""
+  },
+  "etc/init.d/rcS": {
+   "H": "438097504524454022b026618f76bdcc18bb73ff6744cebed5e32d7e921e0c35",
+   "M": 493,
+   "S": ""
+  },
+  "etc/inittab": {
+   "H": "cd29473d921548593265cb77d63e215811685508e549db898802aab194a0d059",
+   "M": 420,
+   "S": ""
+  },
+  "etc/mdev.conf": {
+   "H": "f420a5049c85378bdb1751e805bfbf61cb46ee614eb7f4b8f208c772398470bb",
+   "M": 420,
+   "S": "etc/mdev.conf"
+  },
+  "etc/nsswitch.conf": {
+   "H": "bbeaddff3046223d98650f029848767e5fe3ca481c8ed2786a1fa2f7af799752",
+   "M": 420,
+   "S": ""
+  },
+  "etc/passwd": {
+   "H": "1495b44255617fda7128cf07a7b3350be7992e25ed128c3e4107ce51a13dbbc2",
+   "M": 420,
+   "S": ""
+  },
+  "etc/shadow": {
+   "H": "774ba77a8793d00462c1ff6fd10184282f7a264ef96b6eed85f9a0b829b17108",
+   "M": 384,
+   "S": ""
+  },
+  "etc/shells": {
+   "H": "a769faefd4d6187be0b7f25439217860168d3c8cb5b6b9e09b5943bef9dca8ec",
+   "M": 420,
+   "S": ""
+  },
+  "etc/ssl/certs/ca-certificates.crt": {
+   "H": "84513b3d46c2a6d80f524190075ec94ec64a9583054bba377992bef57068bf4c",
+   "M": 436,
+   "S": "etc/ssl/certs/ca-certificates.crt"
+  },
+  "etc/wifi/6355sd/config.txt": {
+   "H": "7ad2043619e7c3b3c510ba3edbf3644c5caa17dbfce82ef8c03771c5fce6dfbe",
+   "M": 420,
+   "S": "etc/wifi/6355sd/config.txt"
+  },
+  "etc/wifi/6355sd/fw_bcm43455c0_ag.bin": {
+   "H": "f5a1d12002dbfeb2869ad918b783ed733a987bb4caca3e16a1adf41ce7ac34ec",
+   "M": 420,
+   "S": "etc/wifi/6355sd/fw_bcm43455c0_ag.bin"
+  },
+  "etc/wifi/6355sd/fw_bcm43455c0_ag_apsta.bin": {
+   "H": "f5a1d12002dbfeb2869ad918b783ed733a987bb4caca3e16a1adf41ce7ac34ec",
+   "M": 420,
+   "S": "etc/wifi/6355sd/fw_bcm43455c0_ag_apsta.bin"
+  },
+  "etc/wifi/6355sd/fw_bcm43455c0_ag_p2p.bin": {
+   "H": "df6f3550903dbc0de35072060cee43ef3a9cda4f891fc63a6916729b9bb472a4",
+   "M": 420,
+   "S": "etc/wifi/6355sd/fw_bcm43455c0_ag_p2p.bin"
+  },
+  "etc/wifi/6355sd/nvram.txt": {
+   "H": "230d4b46b7e0f81de0d91e4d79b419ed77035f827c0d83194865b64f0780acb6",
+   "M": 420,
+   "S": "etc/wifi/6355sd/nvram.txt"
+  },
+  "opt/bt/bin/bluealsa": {
+   "H": "94bee0c3f67cae6f459beeeed527bf0ccd8f08dd1da3a4137ab2287581c5ba82",
+   "M": 493,
+   "S": ""
+  },
+  "opt/bt/bin/bluealsa-aplay": {
+   "H": "1ee778ab5ce8c2ec5a850a6b554670996eb63057e63e0624e5313c6b3bad22b8",
+   "M": 493,
+   "S": ""
+  },
+  "opt/bt/bin/bluetoothctl": {
+   "H": "30f205f95b6f0e7d4baa8d7fc309d3deca2a64abd8e885a9123ade5ca9cec1a1",
+   "M": 493,
+   "S": ""
+  },
+  "opt/bt/bin/bluetoothd": {
+   "H": "04e5f8399e8245191467b8d109827be1b6063bae7a4552e5847746f2befb2659",
+   "M": 493,
+   "S": ""
+  },
+  "opt/bt/bin/brcm-hci-attach": {
+   "H": "576b16b5cf51ba24aa35c89bb9142b84d8fe22d54af75d7840d1e97dc38d3d83",
+   "M": 493,
+   "S": ""
+  },
+  "opt/bt/bin/bt-agent": {
+   "H": "e8e385be9602af01bd7a8841104ffde3eacdab5f283835175b50be6ddcd8bc34",
+   "M": 493,
+   "S": ""
+  },
+  "opt/bt/bin/clova-bt-ctl": {
+   "H": "8c055aa676c18913971c62725f12272f825593daa2416164d04f8d019bc9b2fc",
+   "M": 493,
+   "S": ""
+  },
+  "opt/bt/bin/dbus-daemon": {
+   "H": "c1577735c124779353408432fc812d18d58894a757df781e60c067ac336e637f",
+   "M": 493,
+   "S": ""
+  },
+  "opt/bt/bin/dbus-send": {
+   "H": "e0916299795bc4801548ad9e735b57ecbb07d0041e366cec6e504668c2bdd1de",
+   "M": 493,
+   "S": ""
+  },
+  "opt/bt/etc/alsa-bt.conf": {
+   "H": "cc333d58d148372bec45ae608d6070aa24d69a1afec1c15719a0179454759600",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/etc/bluetooth/main.conf": {
+   "H": "e37724f63de33065857386cf09d995179c57d57c093f231e49e9ca54f76a9e8c",
+   "M": 436,
+   "S": ""
+  },
+  "opt/bt/etc/dbus-1/system.conf": {
+   "H": "a5ac871afae9b4040bdb26a392ce24040497541e6a57d09facdc937f4a2ffda3",
+   "M": 436,
+   "S": ""
+  },
+  "opt/bt/lib/alsa-lib/libasound_module_ctl_bluealsa.so": {
+   "H": "79c4909e7f57cb6d0d42633773fa78ebb672e6cc196bcd3b813933478c1e6bfc",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/alsa-lib/libasound_module_pcm_bluealsa.so": {
+   "H": "307c7eba5248abf57beb5ffc8aebd014f774a2189d0e3b193c7c2591723b539b",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/ladspa/clova_bt_eq.so": {
+   "H": "d6290c1fed9a6e7829d808c38b44cf03afa7dad503acdbe946a9243302158d89",
+   "M": 509,
+   "S": ""
+  },
+  "opt/bt/lib/libapparmor.so.1": {
+   "H": "bf515567a4442e455cd2f31d62679c9c252d08fc6ad399c94976b42efcfc9b18",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/libasound.so.2": {
+   "H": "9fade6b3aedf1ba944e6795b52b74378f2f89166b92ee542582171416a76572d",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/libaudit.so.1": {
+   "H": "5a22c8b2977c4e5d32688e5c1e2d8af3620c1798f94b64f7cd6a22c005abb5bd",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/libblkid.so.1": {
+   "H": "5315fa2b1a050713f155a90d2faa4c64187626f4a580e6e05d2d40190e086363",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/libbluetooth.so.3": {
+   "H": "68d2ed0b3e82cc4ed8802142a2e9bceee198d7339aa9f0496ed7d030f5ee17f9",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/libbz2.so.1.0": {
+   "H": "636189620fb8ac7497a8dfba3c77c001f0c27814b16ad822bcf4b8e11f1ffbf7",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/libcap-ng.so.0": {
+   "H": "c84ade3b16a3af69ab562f49fd1269c1d6438280909b41a9185caa9e359cec0f",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/libcap.so.2": {
+   "H": "dcb3587efc518852f7a1430594526ee9d7334126a9afb46f23cfa60f1b2d1927",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/libdbus-1.so.3": {
+   "H": "e35b314463bc7d7e48d542b13941c49172abb2ba8e8fe5b1f54e6a50b636bdfc",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/libdw.so.1": {
+   "H": "6c4c575155a020895cc989062f79146b45308a8b4e91032f0828323ddc854417",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/libelf.so.1": {
+   "H": "e31be36f325b1a16fd1986419f8eb145b0557ab94cd9120b9ace6820e932fbf3",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/libexpat.so.1": {
+   "H": "4da3eb8010076d0c9ca494ca3d7a179d1697093ceb7fdc05ca701bb2a4359fff",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/libffi.so.8": {
+   "H": "cbae420bdec2903fa5943664504b3540091651ac0af76403741a8c14d5b018da",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/libgcrypt.so.20": {
+   "H": "01c8f6929c4c5853f8204a727e2be5fc3f7cef3f850e2818558800aa5f78c80e",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/libgio-2.0.so.0": {
+   "H": "bd9f40d91ca9595f3c6dbc6ebd45b4366dd6ab0024edb0a214e1c8f609e3a63a",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/libglib-2.0.so.0": {
+   "H": "e27388803d2f938cc01918316f2d1700ae3b650f1b3a62d5a4f2585717e28185",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/libgmodule-2.0.so.0": {
+   "H": "01213eba05eede42181e91dd10378b9700185ff458405165854307347a7d8131",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/libgobject-2.0.so.0": {
+   "H": "9d89f4f6dc1193398fa0f30c297c89b691756a601a99c8f2b58e21d10a2f576e",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/libgpg-error.so.0": {
+   "H": "44c67a9e7a5cfc227e84dcb8f96463103c12415286a8e003bc66abebc4b1f6bd",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/libldacBT_abr.so.2": {
+   "H": "dc364c04dd1873798ad92ddacf9fa21af2ee85904f0b452ea05eca9f9726c3c5",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/libldacBT_enc.so.2": {
+   "H": "921d02b9e5aea0436c4627d0feca025c56b1dedc16bef5467efef1c1b3969f28",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/liblz4.so.1": {
+   "H": "43109ed13afa34ff991ed73c4d520c5056378949b17d77c50d5773c5aa851439",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/liblzma.so.5": {
+   "H": "530e774de0f3fd8754351f387f52db6a0cb134b350e43d80044dea7109400f17",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/libmount.so.1": {
+   "H": "c4feeb360a1bc2996da81bfe08dd9f1453558513cea012e2c45752a9833d5a83",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/libpcre2-8.so.0": {
+   "H": "cabf859fab34e77fba3ab3485878cc19014327246a7c6aa21ac0d2d1a32dcc81",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/libreadline.so.8": {
+   "H": "c3bb2c7842ace0cba48dcbe2f02fec6de54b34bc0cb83dfb75f6cff660d4dff8",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/libsbc.so.1": {
+   "H": "81fdfb0894c51ac6c0b5dd28056f739a8799a9a5f51a6d01fde52b42af54452e",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/libselinux.so.1": {
+   "H": "6f51339a6f92f88785dfcfdb13194c3d10cb10ccee1d0ddb5b3e3445145c761c",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/libsystemd.so.0": {
+   "H": "e38e0c11131d330c9a49a4a7f9437f8cf9d6a198355a47ecff02bc4aabe52171",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/libtinfo.so.6": {
+   "H": "3486c8bf9712132d1834a4800d5002e37d4edc670daa9652b3d470eb813aec55",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/libz.so.1": {
+   "H": "ffb1ab496e6eced03ab679075f9f2c415c7728a145cc7f63d614497102d73822",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/lib/libzstd.so.1": {
+   "H": "63ff891e4316be1d30a8e551ded6cbb0283772105b352103608e60c06c95ac15",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/libexec/bluealsa": {
+   "H": "90c97135e1f20ebef27ebdfecca62aa407d2d7707f68de0b4b9afd1a1a2dd54f",
+   "M": 493,
+   "S": ""
+  },
+  "opt/bt/libexec/bluealsa-aplay": {
+   "H": "6d2c3106d5d679a62b2b2d6d83dac165d45a449a06288f350808daf9a23b8276",
+   "M": 493,
+   "S": ""
+  },
+  "opt/bt/libexec/bluetoothctl": {
+   "H": "9df6531d9e53c6466c7ce90c04e2937248cd839940ba21d70f411e932ad46a3e",
+   "M": 493,
+   "S": ""
+  },
+  "opt/bt/libexec/bluetoothd": {
+   "H": "48520bda60b8916976b087c5ea003f91b135c3eb6c3052b22f792d8d5b4235e1",
+   "M": 493,
+   "S": ""
+  },
+  "opt/bt/libexec/bt-agent": {
+   "H": "3875d5bc115adcb9a7448568c5eca3a87e6b424ea09bf3bf348aa3f6dc35a576",
+   "M": 493,
+   "S": ""
+  },
+  "opt/bt/libexec/dbus-daemon": {
+   "H": "af2bdccb6f2942f11b6048ac3db69c7cbf283c75094ab2aa49e60c864320b8a7",
+   "M": 493,
+   "S": ""
+  },
+  "opt/bt/libexec/dbus-send": {
+   "H": "e5d140036d1de47585301df82558e8196cce90e6f781670acb63c46dc48e22a0",
+   "M": 493,
+   "S": ""
+  },
+  "opt/bt/share/alsa/alsa.conf": {
+   "H": "ea7c6cedb7da16ba51a0fea3e960416a2240e29c1f5d42e475c1dfcd19eb74ee",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/AACI.conf": {
+   "H": "c6e894381791831b01df3403c5493027bcc22b11b9c018c32df93a8f17794ffe",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/AACI.conf"
+  },
+  "opt/bt/share/alsa/cards/ATIIXP-MODEM.conf": {
+   "H": "8ec8c18a874dc42f6cf925dff57b9cd8b86f0cda3e8ae9de0c6b382811ee4286",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/ATIIXP-MODEM.conf"
+  },
+  "opt/bt/share/alsa/cards/ATIIXP-SPDMA.conf": {
+   "H": "753be05a4280bd8bbe50a04f5a54371886f9867798ee0968eb21156b770337f7",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/ATIIXP.conf": {
+   "H": "626f6b628f29714ca8925b67a7a337ab12ec2cdd39c2fc5098ff8dd3865ad678",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/AU8810.conf": {
+   "H": "ca5b2b36906ef6f4322df049e44148d2c5657768dcbc21c55e696eebe5eeb0fe",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/AU8810.conf"
+  },
+  "opt/bt/share/alsa/cards/AU8820.conf": {
+   "H": "f396368a200d99288919481bc398996b52e278ebb65f64974bc741dccdf1723a",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/AU8820.conf"
+  },
+  "opt/bt/share/alsa/cards/AU8830.conf": {
+   "H": "5824b33f63d8884f927688111f38b9b8943747a2ee203646f8bc23ec5a40eae4",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/AU8830.conf"
+  },
+  "opt/bt/share/alsa/cards/Audigy.conf": {
+   "H": "e78233f0d6b831a3df306b1d0152ac1e48da18efc4013c26b85051d38bf8bcc2",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/Audigy2.conf": {
+   "H": "205716b7e174b9b8bfab499d17be19610a1207ea0b49765aced98729c848c6c6",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/Aureon51.conf": {
+   "H": "049002e88438628c145792a7059855d08c14c7f33b290a5547eb9203deffb7d2",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/Aureon71.conf": {
+   "H": "b27ede016371d8b5202ad22092618da188e9509b889882e1f619e746321fe3c6",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/CA0106.conf": {
+   "H": "0dff9acb89c5772ddd5bdf60bc11ce75d73e9097dd5214f2579ac2097834fc2a",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/CMI8338-SWIEC.conf": {
+   "H": "7120140996a1a2037f0edb4a9d39c1f1074fd7d6072b6132014c0cb314c52301",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/CMI8338-SWIEC.conf"
+  },
+  "opt/bt/share/alsa/cards/CMI8338.conf": {
+   "H": "db64d0d74de40d5c975dbceecf64feff164a4cc709ccbfa67958b457a2615218",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/CMI8338.conf"
+  },
+  "opt/bt/share/alsa/cards/CMI8738-MC6.conf": {
+   "H": "aff8b0c75abbfe770cb2aab21612b5f404b5468a858d6bf333a535e40ee5611c",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/CMI8738-MC8.conf": {
+   "H": "010df70a0dbf4fcfc3b19b43a9af30d58fa7e1121da8069573857336a62a889c",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/CMI8788.conf": {
+   "H": "554b97e9bd91ca8debe8517e19f01dfb1bdf0e95e8bbffa431556457a1554557",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/CS46xx.conf": {
+   "H": "79bd52df908894e3eca05c52db832a0996732556b038aba3b17a7738e7eda274",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/EMU10K1.conf": {
+   "H": "5a5a1a8ef42aa35db0a0cc9a29bc570647ae11bcc3697aa56e26fac722624cd3",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/EMU10K1X.conf": {
+   "H": "37fe34f7ddc7a7758863cfd8f32718b1434acee5b5a93548ff5605629468648d",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/ENS1370.conf": {
+   "H": "7e4f5a1d3007a5938c67b7faf2269cbc6c7bf7487797e5c8111574525c75f8bb",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/ENS1370.conf"
+  },
+  "opt/bt/share/alsa/cards/ENS1371.conf": {
+   "H": "72f5b63f7016d076fc59087ab28b60eba988e9bc41814759fc430b364f42997d",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/ENS1371.conf"
+  },
+  "opt/bt/share/alsa/cards/ES1968.conf": {
+   "H": "fa3218152521ad798b5770aad93363fd57557c84dd32d630bf273041c21fa5dc",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/ES1968.conf"
+  },
+  "opt/bt/share/alsa/cards/Echo_Echo3G.conf": {
+   "H": "b6df2b1986dbc8cc543130f6fe07c58e8c0f96f360891081096df1d3b4bd865f",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/FM801.conf": {
+   "H": "022ca9b10d7cc8a32f60b0aff3960fdd9fb06a68a2cecb2a54da5426d64f1903",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/FWSpeakers.conf": {
+   "H": "eab3789ba81a6800f11fb01a386e32ae397b0d225f4d7144f486e3ee393ad0bb",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/FireWave.conf": {
+   "H": "f4123f0f106c0baf213020ef8cb5aed19e79a2d896fb9e6603d43c001a704254",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/GUS.conf": {
+   "H": "97942d9546bca7fa50841e74168d7e1e8f62468ff8cb9fc3794dd7e3770d8ace",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/HDA-Intel.conf": {
+   "H": "3a5951177ede3e7afc7259dca02a4f62080a9f388d6489eefe98cd1b74bc0fe8",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/HdmiLpeAudio.conf": {
+   "H": "58caca46430a262b1f5707275217e97418ae97839c714fecd1509a3c37dc8c10",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/ICE1712.conf": {
+   "H": "31761fd7920b74f976eb545f356c835d82cdd4d266812aca8c49c1575c642c85",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/ICE1724.conf": {
+   "H": "88fcf5d6019e425f849f9d2aa67a5620203235982fe80993f0d6c6c9bb65a18e",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/ICH-MODEM.conf": {
+   "H": "3b455ac43aeaf36887eec1300c2580fe645499c8f6ef277f193635b0bd5b26c3",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/ICH-MODEM.conf"
+  },
+  "opt/bt/share/alsa/cards/ICH.conf": {
+   "H": "f846aba377c4930fa524fda0ef149b51f519065c9980403e1698371ae7a418fa",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/ICH4.conf": {
+   "H": "f5f2ddbc85bd703a0fea9c677e9043bb98cd95b8578064092b67ae4c2b557b3c",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/Loopback.conf": {
+   "H": "48d733a429b58b0721895b5c28a9df4aba7f6804c5cfb9df484b801660aa672c",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/Maestro3.conf": {
+   "H": "9291749b971d36f4f436127d105641031b44dde0da9ea0411937fb4e34897f24",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/NFORCE.conf": {
+   "H": "812eda76155dfa495eb1d743356a2471fe02add40bea1d669188ee3f083b5dc4",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/PC-Speaker.conf": {
+   "H": "d6c8185b9a3bcfa829632ea2238ea1804f9eb7568d2047bdaf8e519e883146ee",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/PMac.conf": {
+   "H": "c79d68b2205708c68f073c4b3e86006c0b1fcbe2d93026f69f3b0671fcf97a29",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/PMacToonie.conf": {
+   "H": "778ac126c680298a4ca4f9e004098466bf51298433b91ca8ba850647e6b3e680",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/PS3.conf": {
+   "H": "cddd47a62dcb70aa209d2788f743c469a3d799a0e1093fea5d200837a5ea6f9a",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/RME9636.conf": {
+   "H": "4c372e8777d554e4cf9b10ece78d967ef06daadaa0362d46468f927d9062ef5f",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/RME9636.conf"
+  },
+  "opt/bt/share/alsa/cards/RME9652.conf": {
+   "H": "8a065a1bc0f7e9843e54fc098ccebb049dc85981d93f7e1a24db26f958f33339",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/RME9652.conf"
+  },
+  "opt/bt/share/alsa/cards/SB-XFi.conf": {
+   "H": "14751edd67a1b842be0c44a8104ba132acc85e619a4ffdf3cfb094656b345daa",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/SI7018.conf": {
+   "H": "0d351ba328e6d216857cd0f73632b1e5b929fd9aafc622d7089d44ba78f3b549",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/TRID4DWAVENX.conf": {
+   "H": "1e62875ffadcc69a78cee0146314121aa51317af113ff9782071875d23b22249",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/USB-Audio.conf": {
+   "H": "4cbb7af90ac60667508e41c369ea1c5221f489d33f82f82d761c1777773b2d07",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/VIA686A.conf": {
+   "H": "13d828536619f7b9aa16d00b6d8231e5e26266aa417dec1c5f293c9d6263e5ce",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/VIA686A.conf"
+  },
+  "opt/bt/share/alsa/cards/VIA8233.conf": {
+   "H": "2ee6d46c2bda0be75a42bf29f9bf242ebfd3502dbee57a5bd08c0cae4b48d097",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/VIA8233A.conf": {
+   "H": "c405ae909d53f9dcb71546c46bde37e63d76c6fed2bbd1f0e272ea26c69e832e",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/VIA8237.conf": {
+   "H": "8fe2eb01c92038c0b50f98f0386c435db852fe131323a585f529d89f81fb2ba7",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/VX222.conf": {
+   "H": "39f4fedef3fdab641b954608f8f5f2c1d3ed4c1bb919929286b87a668f586529",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/VX222.conf"
+  },
+  "opt/bt/share/alsa/cards/VXPocket.conf": {
+   "H": "c5d14491b5de612c7bbc69b4b5989fd1002d93f6fd6a3a672249951f9367a515",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/VXPocket.conf"
+  },
+  "opt/bt/share/alsa/cards/VXPocket440.conf": {
+   "H": "600ac09279191aded92809840171fdf6184663c6bc8e0c188df255862536e8e7",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/VXPocket440.conf"
+  },
+  "opt/bt/share/alsa/cards/YMF744.conf": {
+   "H": "d024c523af4e2dbcf967e88b2101ce340bc8dd1c1fa5f5ef3746fffe4ec11d7f",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/YMF744.conf"
+  },
+  "opt/bt/share/alsa/cards/aliases.conf": {
+   "H": "8bad941984949f531c03fd813941ad055afd5883e3be0c0408fd4dea7feab5d8",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/pistachio-card.conf": {
+   "H": "39ab71393579ea7ed4ad20b58cc61579462b4ac0db559e871840b218dc712fc5",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/cards/vc4-hdmi.conf": {
+   "H": "5189377924d34b4442151489b76ec877d19a9676a1332d1bb7e4b20c0281b745",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/ctl/default.conf": {
+   "H": "6ab4a977ee780c466ab09ce5b3eb11a81e829a07cc277e108416be5fb57360f8",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/pcm/center_lfe.conf": {
+   "H": "d7c6d1582e910445db3bdacdce95d57f5833373d57944b92d3604478df992663",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/pcm/default.conf": {
+   "H": "751d2fdecf36464d11f5b0895f020d5875265ca53423d20eae532d4ce72ecb57",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/pcm/dmix.conf": {
+   "H": "68b8d7f66f991d7612cdaf379504bf4ca1ee75fefb3cc3a0479177287d655242",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/pcm/dpl.conf": {
+   "H": "ccec7c194270433c2dcdf3622b2ef25e3197020da800662c6111ff8b8638f30b",
+   "M": 420,
+   "S": "usr/lib/alsa/pcm/dpl.conf"
+  },
+  "opt/bt/share/alsa/pcm/dsnoop.conf": {
+   "H": "c2ac63498263b277b6adc2f19caf5463ce49f4ef8f8612fa17ac71433e5d008c",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/pcm/front.conf": {
+   "H": "f9c8750ab61549d15b24adccc39587459e1fd6a448f259625d3c31fb0e46f8db",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/pcm/hdmi.conf": {
+   "H": "4d0708b1417921f72bece0217547b3b41ca348f93804496a5061f20c92c073f0",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/pcm/iec958.conf": {
+   "H": "30e4411fb010b64f1c570534c805ce4ce9be98ed1bbad95a2cdb7e6ed8bb1bcd",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/pcm/modem.conf": {
+   "H": "56eaca2008cdef9a8b94f1e622f10b6c21cc1496b9b4e570ff989b19369e85b8",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/pcm/rear.conf": {
+   "H": "663ebadd34cf94e8b5780fa51159c62d7cce503cf955f585a44b05eb9e390022",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/pcm/side.conf": {
+   "H": "de6aa38da3163709d3b81cc8a56c4afed3e76788cc0cd912c14ec6c5b2a0761a",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/pcm/surround21.conf": {
+   "H": "4849b4b523b4995d5d700370787511ab4cd73db447f8fc02dd6e0bb221025120",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/pcm/surround40.conf": {
+   "H": "f32c9810643fe2a371ff0e3c62011b4fbb544702e08424425983f74146989394",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/pcm/surround41.conf": {
+   "H": "8ee8178f092294ff94ce2e065126888992eeb35cd5119e53487fd0b55fc8be32",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/pcm/surround50.conf": {
+   "H": "7d028550074f0e1d14c9a09bb76a6498771c2ca8660a8cebbf61b6c19d5e70da",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/pcm/surround51.conf": {
+   "H": "6ee4124c414833fdfd24dbb584092b77564aaa3481a4b73f34c301ac79636428",
+   "M": 420,
+   "S": ""
+  },
+  "opt/bt/share/alsa/pcm/surround71.conf": {
+   "H": "615c9e0a739902b304787ea3cb202800ac861727fb2e1501eaa409f4c6a9fc40",
+   "M": 420,
+   "S": ""
+  },
+  "opt/clova-wifi/bin/clova-wifi": {
+   "H": "9d0c9381c371829d4c05ff6b9a865b7f3f4892ca6484b28c11fcde0e41eb7df1",
+   "M": 493,
+   "S": ""
+  },
+  "opt/clova-wifi/bin/xtables-legacy-multi": {
+   "H": "a80553c5bb42e884b1d61a93dffdc494ad84a60eb930ee5913fd6cc836e0c65a",
+   "M": 493,
+   "S": ""
+  },
+  "opt/clova-wifi/voice/0.wav": {
+   "H": "94f80b4813c64e1049893b949c0e09d6fc3e080b3894bde017d10e0e2cc87a86",
+   "M": 420,
+   "S": ""
+  },
+  "opt/clova-wifi/voice/1.wav": {
+   "H": "2e98fb8879bade81944de9bff713b3c75744f5f65063c5ebfe181ad8023af489",
+   "M": 420,
+   "S": ""
+  },
+  "opt/clova-wifi/voice/2.wav": {
+   "H": "d7224fd5d808512bed7a01bb7326b62c5a7c0b0eaa06707525c382fb72ec8647",
+   "M": 420,
+   "S": ""
+  },
+  "opt/clova-wifi/voice/3.wav": {
+   "H": "5d6c78dcbe0a928c25357f67c2ab51d0809988fec4b6886e10ce1f1f23e08a8c",
+   "M": 420,
+   "S": ""
+  },
+  "opt/clova-wifi/voice/4.wav": {
+   "H": "1bbf4abb8f01e2faa7cbf5450a9910682443a285df549861bebb2202113efdbb",
+   "M": 420,
+   "S": ""
+  },
+  "opt/clova-wifi/voice/5.wav": {
+   "H": "21e9cec26170d2d7ebb6b83435aacce343e0f48571daa90a2516eea6225a54f8",
+   "M": 420,
+   "S": ""
+  },
+  "opt/clova-wifi/voice/6.wav": {
+   "H": "05d10718748a842c2a927b9c4d2301c912d32962f746f4d4b51ca91880753e54",
+   "M": 420,
+   "S": ""
+  },
+  "opt/clova-wifi/voice/7.wav": {
+   "H": "49f090ead391cc38491939a938a005db65506669950e4bfbe5f9d2dc983111dd",
+   "M": 420,
+   "S": ""
+  },
+  "opt/clova-wifi/voice/8.wav": {
+   "H": "f8551566335efab334371b3ce6da8595a162539bcd237ca56403ea8605ddee14",
+   "M": 420,
+   "S": ""
+  },
+  "opt/clova-wifi/voice/9.wav": {
+   "H": "06ac39e99a67b708dd92ab30564defbc1616fe622cf71da2e85eceb513141fde",
+   "M": 420,
+   "S": ""
+  },
+  "opt/clova-wifi/voice/cancel.wav": {
+   "H": "33631480cda6a7afb96973053e4ffdd345118ea92ba8d21aad14e8a28e744942",
+   "M": 420,
+   "S": ""
+  },
+  "opt/clova-wifi/voice/retry.wav": {
+   "H": "df7161a9e60d77e1bc79049bfbf2391fcf4b8b76cdd27bd48106693c18b4b57e",
+   "M": 420,
+   "S": ""
+  },
+  "opt/clova-wifi/voice/saved.wav": {
+   "H": "8502288f8b702abc873d7f0076260ddf71242fec57e6fb53ba261a1435399702",
+   "M": 420,
+   "S": ""
+  },
+  "opt/clova-wifi/voice/start.wav": {
+   "H": "245b46cf835a4cad7eb622f6d3c8538e6fb6bb5351f694f0c4be08985b00a441",
+   "M": 420,
+   "S": ""
+  },
+  "opt/clova-wifi/voice/testing.wav": {
+   "H": "a9b78642dad622b92edfbcc3056f6a8a9220ad3b81044651e50a15e927f262ea",
+   "M": 420,
+   "S": ""
+  },
+  "opt/clova-wifi/voice/timeout.wav": {
+   "H": "f0fb4eb09ef5bd99c71c6c4bd99d429e2bfcb91a401ac52a3a9312b5ac5dcec2",
+   "M": 420,
+   "S": ""
+  },
+  "opt/mww/bin/kws_stdin": {
+   "H": "859a969b8555fe79b729aaa2e2f7e2ad46a33546ab3cbf12cd3e66b169439069",
+   "M": 493,
+   "S": ""
+  },
+  "opt/mww/lib/ld-linux-aarch64.so.1": {
+   "H": "17538b8f9889a470c061f69a8fea8124da89627311cd16546c133a89f09056df",
+   "M": 493,
+   "S": ""
+  },
+  "opt/mww/lib/libc.so.6": {
+   "H": "e4ac8ae1d81e4865e3aadedb962879cf9415903b3f2ba81ec75e9962b86ab8b0",
+   "M": 493,
+   "S": ""
+  },
+  "opt/mww/lib/libdl.so.2": {
+   "H": "e5e9474a683596d59cc9e13246bc83878433e53c3befbabd73e3da9ccb5fe174",
+   "M": 420,
+   "S": ""
+  },
+  "opt/mww/lib/libgcc_s.so.1": {
+   "H": "046856f95f4636f1fc7c3a12bf4f3cd5634c2fc5145c3fdf7395d4f349fa69c7",
+   "M": 420,
+   "S": ""
+  },
+  "opt/mww/lib/libm.so.6": {
+   "H": "3c4cb3be0b974edf05f023f85ab15107fb5afc2687163593d0d4cf8e80c17b39",
+   "M": 420,
+   "S": ""
+  },
+  "opt/mww/lib/libpthread.so.0": {
+   "H": "434dcd27f22fc8bf236c0c00541a1e503d302aa796c333729a2cd15a4cfe4814",
+   "M": 420,
+   "S": ""
+  },
+  "opt/mww/lib/librt.so.1": {
+   "H": "41d135537fba3875ebccccace6e4bb5e546941877376504b3921e663f83e42e7",
+   "M": 420,
+   "S": ""
+  },
+  "opt/mww/lib/libstdc++.so.6": {
+   "H": "532f3a12d7b8fef6cc7a064ea106b6c4ab2365674b73e743e4a385d4ffb6c8ab",
+   "M": 420,
+   "S": ""
+  },
+  "opt/mww/lib/libtensorflowlite_c.so": {
+   "H": "12062437bfde367b1be592ebc4a9fe64b8453f90b3b7dc21fade002c38e1ac1a",
+   "M": 420,
+   "S": ""
+  },
+  "opt/mww/model/alexa.json": {
+   "H": "1d999798b35b1fe2606465b75ab840be51c1811d2909d5e620cefb6e96f8abd0",
+   "M": 420,
+   "S": ""
+  },
+  "opt/mww/model/alexa.tflite": {
+   "H": "9011a8155b04de858c48038529235cbc0e42e9fca05a55bf588cb80a653a723b",
+   "M": 420,
+   "S": ""
+  },
+  "opt/mww/model/jarvis.json": {
+   "H": "66c2cf2aa62e8d53384b04017258bebad2b6b3bedc4d7b3fce7f9e0b4b0f4245",
+   "M": 420,
+   "S": ""
+  },
+  "opt/mww/model/jarvis.tflite": {
+   "H": "21a7976add39ee24ec96c63d96b7aaa18e24d1d9824b963e451da8feb4b78b77",
+   "M": 420,
+   "S": ""
+  },
+  "opt/ssh/bin/dropbearkey": {
+   "H": "e4fcfcc645edf7369822c4ad99004928da440d551c50101b9e7c67db00527305",
+   "M": 493,
+   "S": ""
+  },
+  "opt/ssh/lib/ld-musl-aarch64.so.1": {
+   "H": "a965363d0cb99ab9b28f4c51ee6bb64162b4e204f0d20efda72541a2e4147a5e",
+   "M": 493,
+   "S": ""
+  },
+  "opt/ssh/lib/libskarnet.so.2.14": {
+   "H": "74d88c4d122372e0f7f66d77dc6d42f6b57c93446589a6fae98de5e6de732a8c",
+   "M": 493,
+   "S": ""
+  },
+  "opt/ssh/lib/libutmps.so.0.1": {
+   "H": "8f6b1a0b5f6ac852d0c4731ab0a9a415badb3968f51e5d995750158eba17dd4f",
+   "M": 493,
+   "S": ""
+  },
+  "opt/ssh/lib/libz.so.1": {
+   "H": "d948400330d462b285d528e2f2666c027918b09b3dc4c9ceef2d4a4a732e312f",
+   "M": 493,
+   "S": ""
+  },
+  "opt/ssh/sbin/dropbear": {
+   "H": "2d984399dc4ae1bd3a976a86067f65c9ff81005aede39e7939883fefb9aef14d",
+   "M": 493,
+   "S": ""
+  },
+  "opt/xiaozhi/bin/aplay": {
+   "H": "91f658b708b6bfaedfe39f37fba5c4eefa54fe0ecff59ccc3028a0601ba06979",
+   "M": 493,
+   "S": ""
+  },
+  "opt/xiaozhi/bin/dnsmasq": {
+   "H": "f9a25e3c50368aced27af234f5d9bbdffdc8a70ce8b416448216e7acf0afeb18",
+   "M": 493,
+   "S": ""
+  },
+  "opt/xiaozhi/bin/hostapd": {
+   "H": "c9ab65f2a03121e7b93d1fddc1ad0e60e8fe2361e0b78011f568937a255bca6e",
+   "M": 493,
+   "S": ""
+  },
+  "opt/xiaozhi/bin/opus2pcm": {
+   "H": "71f02a567e97f23cd05f63421d2230400815e307a6cc588a90771e106e45054d",
+   "M": 493,
+   "S": ""
+  },
+  "opt/xiaozhi/bin/pcm2opus": {
+   "H": "81588233b11a9028d3375635b7349f8cce552e21e5587154ce5795a71676fb85",
+   "M": 493,
+   "S": ""
+  },
+  "opt/xiaozhi/lib/libasound.so.2.0.0": {
+   "H": "5b77ca723f732b1742420244277ef152198ac08b12a07c2e79f527ea6b6b7cc3",
+   "M": 493,
+   "S": ""
+  },
+  "opt/xiaozhi/lib/libcrypto.so.3": {
+   "H": "a93bdcd3ba2492705eb94d36464d7a8ee655c6e92fc51ae6b336d61ea5af9211",
+   "M": 493,
+   "S": ""
+  },
+  "opt/xiaozhi/lib/libnl-3.so.200.26.0": {
+   "H": "dd19c52305ea0fafc04c86d143f3653b491800759006c59353195aecadc4cca6",
+   "M": 493,
+   "S": ""
+  },
+  "opt/xiaozhi/lib/libnl-genl-3.so.200.26.0": {
+   "H": "08422709c488b02d6b8afa26b0c82a76490b64fa8fddc85af10ef1b37b2a26cd",
+   "M": 493,
+   "S": ""
+  },
+  "opt/xiaozhi/lib/libopus.so.0.10.1": {
+   "H": "7aec3925d29489e54b7a2bc79c3ce64c51e4e70e1af26798abea919d510d2cb2",
+   "M": 493,
+   "S": ""
+  },
+  "opt/xiaozhi/lib/libssl.so.3": {
+   "H": "7befebebb1cd3f2a713376e6616bb7b19deedeb83092a9d13651a95dcace3af1",
+   "M": 493,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/alsa.conf": {
+   "H": "fbcae1033c90a32bbda2d88296ba104ee0527dcbe2fec4380b1cee65f895b89c",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/AACI.conf": {
+   "H": "c6e894381791831b01df3403c5493027bcc22b11b9c018c32df93a8f17794ffe",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/AACI.conf"
+  },
+  "opt/xiaozhi/share/alsa/cards/ATIIXP-MODEM.conf": {
+   "H": "8ec8c18a874dc42f6cf925dff57b9cd8b86f0cda3e8ae9de0c6b382811ee4286",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/ATIIXP-MODEM.conf"
+  },
+  "opt/xiaozhi/share/alsa/cards/ATIIXP-SPDMA.conf": {
+   "H": "753be05a4280bd8bbe50a04f5a54371886f9867798ee0968eb21156b770337f7",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/ATIIXP.conf": {
+   "H": "626f6b628f29714ca8925b67a7a337ab12ec2cdd39c2fc5098ff8dd3865ad678",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/AU8810.conf": {
+   "H": "ca5b2b36906ef6f4322df049e44148d2c5657768dcbc21c55e696eebe5eeb0fe",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/AU8810.conf"
+  },
+  "opt/xiaozhi/share/alsa/cards/AU8820.conf": {
+   "H": "f396368a200d99288919481bc398996b52e278ebb65f64974bc741dccdf1723a",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/AU8820.conf"
+  },
+  "opt/xiaozhi/share/alsa/cards/AU8830.conf": {
+   "H": "5824b33f63d8884f927688111f38b9b8943747a2ee203646f8bc23ec5a40eae4",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/AU8830.conf"
+  },
+  "opt/xiaozhi/share/alsa/cards/Audigy.conf": {
+   "H": "6af986179f0e753617e36d3b596fce180394b1000862540954a6262cd59c09f0",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/Audigy2.conf": {
+   "H": "8485eab66bcc53c6b21f18a3997607b77eabd698b437a4788d86baf67948a838",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/Aureon51.conf": {
+   "H": "049002e88438628c145792a7059855d08c14c7f33b290a5547eb9203deffb7d2",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/Aureon71.conf": {
+   "H": "b27ede016371d8b5202ad22092618da188e9509b889882e1f619e746321fe3c6",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/CA0106.conf": {
+   "H": "0dff9acb89c5772ddd5bdf60bc11ce75d73e9097dd5214f2579ac2097834fc2a",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/CMI8338-SWIEC.conf": {
+   "H": "7120140996a1a2037f0edb4a9d39c1f1074fd7d6072b6132014c0cb314c52301",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/CMI8338-SWIEC.conf"
+  },
+  "opt/xiaozhi/share/alsa/cards/CMI8338.conf": {
+   "H": "db64d0d74de40d5c975dbceecf64feff164a4cc709ccbfa67958b457a2615218",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/CMI8338.conf"
+  },
+  "opt/xiaozhi/share/alsa/cards/CMI8738-MC6.conf": {
+   "H": "aff8b0c75abbfe770cb2aab21612b5f404b5468a858d6bf333a535e40ee5611c",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/CMI8738-MC8.conf": {
+   "H": "010df70a0dbf4fcfc3b19b43a9af30d58fa7e1121da8069573857336a62a889c",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/CMI8788.conf": {
+   "H": "554b97e9bd91ca8debe8517e19f01dfb1bdf0e95e8bbffa431556457a1554557",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/CS46xx.conf": {
+   "H": "79bd52df908894e3eca05c52db832a0996732556b038aba3b17a7738e7eda274",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/EMU10K1.conf": {
+   "H": "367fe3988d35b9aa297be855a99504cbad7928fa22153e0b9d753a399eba2a80",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/EMU10K1X.conf": {
+   "H": "37fe34f7ddc7a7758863cfd8f32718b1434acee5b5a93548ff5605629468648d",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/ENS1370.conf": {
+   "H": "7e4f5a1d3007a5938c67b7faf2269cbc6c7bf7487797e5c8111574525c75f8bb",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/ENS1370.conf"
+  },
+  "opt/xiaozhi/share/alsa/cards/ENS1371.conf": {
+   "H": "72f5b63f7016d076fc59087ab28b60eba988e9bc41814759fc430b364f42997d",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/ENS1371.conf"
+  },
+  "opt/xiaozhi/share/alsa/cards/ES1968.conf": {
+   "H": "fa3218152521ad798b5770aad93363fd57557c84dd32d630bf273041c21fa5dc",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/ES1968.conf"
+  },
+  "opt/xiaozhi/share/alsa/cards/Echo_Echo3G.conf": {
+   "H": "b6df2b1986dbc8cc543130f6fe07c58e8c0f96f360891081096df1d3b4bd865f",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/FM801.conf": {
+   "H": "022ca9b10d7cc8a32f60b0aff3960fdd9fb06a68a2cecb2a54da5426d64f1903",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/FWSpeakers.conf": {
+   "H": "eab3789ba81a6800f11fb01a386e32ae397b0d225f4d7144f486e3ee393ad0bb",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/FireWave.conf": {
+   "H": "f4123f0f106c0baf213020ef8cb5aed19e79a2d896fb9e6603d43c001a704254",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/GUS.conf": {
+   "H": "97942d9546bca7fa50841e74168d7e1e8f62468ff8cb9fc3794dd7e3770d8ace",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/HDA-Intel.conf": {
+   "H": "82eb3aa28d475c6c19b2f7bba270fee581f534c7c18fb8d028083121c9beb2b3",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/HdmiLpeAudio.conf": {
+   "H": "4a8b283318bb6f38544da312f22868669227a371f4d29c2f1c391521ab571d5d",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/ICE1712.conf": {
+   "H": "31761fd7920b74f976eb545f356c835d82cdd4d266812aca8c49c1575c642c85",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/ICE1724.conf": {
+   "H": "88fcf5d6019e425f849f9d2aa67a5620203235982fe80993f0d6c6c9bb65a18e",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/ICH-MODEM.conf": {
+   "H": "3b455ac43aeaf36887eec1300c2580fe645499c8f6ef277f193635b0bd5b26c3",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/ICH-MODEM.conf"
+  },
+  "opt/xiaozhi/share/alsa/cards/ICH.conf": {
+   "H": "f846aba377c4930fa524fda0ef149b51f519065c9980403e1698371ae7a418fa",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/ICH4.conf": {
+   "H": "f5f2ddbc85bd703a0fea9c677e9043bb98cd95b8578064092b67ae4c2b557b3c",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/Loopback.conf": {
+   "H": "48d733a429b58b0721895b5c28a9df4aba7f6804c5cfb9df484b801660aa672c",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/Maestro3.conf": {
+   "H": "9291749b971d36f4f436127d105641031b44dde0da9ea0411937fb4e34897f24",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/NFORCE.conf": {
+   "H": "812eda76155dfa495eb1d743356a2471fe02add40bea1d669188ee3f083b5dc4",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/PC-Speaker.conf": {
+   "H": "d6c8185b9a3bcfa829632ea2238ea1804f9eb7568d2047bdaf8e519e883146ee",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/PMac.conf": {
+   "H": "c79d68b2205708c68f073c4b3e86006c0b1fcbe2d93026f69f3b0671fcf97a29",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/PMacToonie.conf": {
+   "H": "778ac126c680298a4ca4f9e004098466bf51298433b91ca8ba850647e6b3e680",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/PS3.conf": {
+   "H": "cddd47a62dcb70aa209d2788f743c469a3d799a0e1093fea5d200837a5ea6f9a",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/RME9636.conf": {
+   "H": "4c372e8777d554e4cf9b10ece78d967ef06daadaa0362d46468f927d9062ef5f",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/RME9636.conf"
+  },
+  "opt/xiaozhi/share/alsa/cards/RME9652.conf": {
+   "H": "8a065a1bc0f7e9843e54fc098ccebb049dc85981d93f7e1a24db26f958f33339",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/RME9652.conf"
+  },
+  "opt/xiaozhi/share/alsa/cards/SB-XFi.conf": {
+   "H": "14751edd67a1b842be0c44a8104ba132acc85e619a4ffdf3cfb094656b345daa",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/SI7018.conf": {
+   "H": "0d351ba328e6d216857cd0f73632b1e5b929fd9aafc622d7089d44ba78f3b549",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/TRID4DWAVENX.conf": {
+   "H": "1e62875ffadcc69a78cee0146314121aa51317af113ff9782071875d23b22249",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/USB-Audio.conf": {
+   "H": "c4cae7f6b27d7480a7256c60d03010450a9473b6d436e99b26bb2ff8913ea241",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/VIA686A.conf": {
+   "H": "13d828536619f7b9aa16d00b6d8231e5e26266aa417dec1c5f293c9d6263e5ce",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/VIA686A.conf"
+  },
+  "opt/xiaozhi/share/alsa/cards/VIA8233.conf": {
+   "H": "2ee6d46c2bda0be75a42bf29f9bf242ebfd3502dbee57a5bd08c0cae4b48d097",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/VIA8233A.conf": {
+   "H": "c405ae909d53f9dcb71546c46bde37e63d76c6fed2bbd1f0e272ea26c69e832e",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/VIA8237.conf": {
+   "H": "8fe2eb01c92038c0b50f98f0386c435db852fe131323a585f529d89f81fb2ba7",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/VX222.conf": {
+   "H": "39f4fedef3fdab641b954608f8f5f2c1d3ed4c1bb919929286b87a668f586529",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/VX222.conf"
+  },
+  "opt/xiaozhi/share/alsa/cards/VXPocket.conf": {
+   "H": "c5d14491b5de612c7bbc69b4b5989fd1002d93f6fd6a3a672249951f9367a515",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/VXPocket.conf"
+  },
+  "opt/xiaozhi/share/alsa/cards/VXPocket440.conf": {
+   "H": "600ac09279191aded92809840171fdf6184663c6bc8e0c188df255862536e8e7",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/VXPocket440.conf"
+  },
+  "opt/xiaozhi/share/alsa/cards/YMF744.conf": {
+   "H": "d024c523af4e2dbcf967e88b2101ce340bc8dd1c1fa5f5ef3746fffe4ec11d7f",
+   "M": 420,
+   "S": "usr/lib/alsa/cards/YMF744.conf"
+  },
+  "opt/xiaozhi/share/alsa/cards/aliases.conf": {
+   "H": "0fdda4ac180aac8414f3cd7e13afd3b1ee7931cb30cb352534b8abd5e746c3c5",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/pistachio-card.conf": {
+   "H": "39ab71393579ea7ed4ad20b58cc61579462b4ac0db559e871840b218dc712fc5",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/cards/vc4-hdmi.conf": {
+   "H": "b87b0c510051b16dd1de8a23c7a4847652c22752e89c4a02e7187b6327ed077d",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/ctl/default.conf": {
+   "H": "6ab4a977ee780c466ab09ce5b3eb11a81e829a07cc277e108416be5fb57360f8",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/init/00main": {
+   "H": "16a4b8cfc3708b86f0ec9b9930da3645d959ee739aec25c4006cccf5594f3161",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/init/ca0106": {
+   "H": "e84c5a4777ad9e965702983bb201f336bedf9279163b8540390e1f1775e88e95",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/init/default": {
+   "H": "f044bccf6275c1ef2be920ffd48fc6b7f6a5d378570ef530218bc618302a8b9b",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/init/hda": {
+   "H": "1ecafe04be851b9c4dbeb0c59d6e68d68568cca09dbec5833c03adc7494126e5",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/init/help": {
+   "H": "2434cedd501565f324103477957853575301bfc60c22b380c1f7221be64b7131",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/init/info": {
+   "H": "180debbe6d1340a6713298b9b0dd4b3edfc8cf7822648baf6cb71b2dd27667e6",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/init/test": {
+   "H": "6ceaf6edac493f7ff8a2dd7a7b9cd43bf7334f3af432fefed9b377705c06a754",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/pcm/center_lfe.conf": {
+   "H": "d7c6d1582e910445db3bdacdce95d57f5833373d57944b92d3604478df992663",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/pcm/default.conf": {
+   "H": "751d2fdecf36464d11f5b0895f020d5875265ca53423d20eae532d4ce72ecb57",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/pcm/dmix.conf": {
+   "H": "68b8d7f66f991d7612cdaf379504bf4ca1ee75fefb3cc3a0479177287d655242",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/pcm/dpl.conf": {
+   "H": "ccec7c194270433c2dcdf3622b2ef25e3197020da800662c6111ff8b8638f30b",
+   "M": 420,
+   "S": "usr/lib/alsa/pcm/dpl.conf"
+  },
+  "opt/xiaozhi/share/alsa/pcm/dsnoop.conf": {
+   "H": "c2ac63498263b277b6adc2f19caf5463ce49f4ef8f8612fa17ac71433e5d008c",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/pcm/front.conf": {
+   "H": "f9c8750ab61549d15b24adccc39587459e1fd6a448f259625d3c31fb0e46f8db",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/pcm/hdmi.conf": {
+   "H": "4d0708b1417921f72bece0217547b3b41ca348f93804496a5061f20c92c073f0",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/pcm/iec958.conf": {
+   "H": "30e4411fb010b64f1c570534c805ce4ce9be98ed1bbad95a2cdb7e6ed8bb1bcd",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/pcm/modem.conf": {
+   "H": "56eaca2008cdef9a8b94f1e622f10b6c21cc1496b9b4e570ff989b19369e85b8",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/pcm/rear.conf": {
+   "H": "663ebadd34cf94e8b5780fa51159c62d7cce503cf955f585a44b05eb9e390022",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/pcm/side.conf": {
+   "H": "de6aa38da3163709d3b81cc8a56c4afed3e76788cc0cd912c14ec6c5b2a0761a",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/pcm/surround21.conf": {
+   "H": "4849b4b523b4995d5d700370787511ab4cd73db447f8fc02dd6e0bb221025120",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/pcm/surround40.conf": {
+   "H": "f32c9810643fe2a371ff0e3c62011b4fbb544702e08424425983f74146989394",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/pcm/surround41.conf": {
+   "H": "8ee8178f092294ff94ce2e065126888992eeb35cd5119e53487fd0b55fc8be32",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/pcm/surround50.conf": {
+   "H": "7d028550074f0e1d14c9a09bb76a6498771c2ca8660a8cebbf61b6c19d5e70da",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/pcm/surround51.conf": {
+   "H": "6ee4124c414833fdfd24dbb584092b77564aaa3481a4b73f34c301ac79636428",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/share/alsa/pcm/surround71.conf": {
+   "H": "615c9e0a739902b304787ea3cb202800ac861727fb2e1501eaa409f4c6a9fc40",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/sounds/goodbye.raw": {
+   "H": "3d414a3302c21cd0e06be00a9f48943948f743ce6215f96502e51ec938e54535",
+   "M": 420,
+   "S": ""
+  },
+  "opt/xiaozhi/sounds/greet.raw": {
+   "H": "578add8448b12d5f774f651dd86de2d994f16a58617dd573490f38ecbaab2d65",
+   "M": 420,
+   "S": ""
+  },
+  "usr/bin/amixer": {
+   "H": "3997aad84e92035566f30ea0d36a720a069d495224ab4242446b1e16f7a3da56",
+   "M": 493,
+   "S": "usr/bin/amixer"
+  },
+  "usr/bin/aplay": {
+   "H": "b6b98bbf238b9c7d1f8fab02239f593bd6502000d1cf2869dc235604a2ba4aab",
+   "M": 493,
+   "S": ""
+  },
+  "usr/bin/arecord": {
+   "H": "42028f6e99083c70809349615f5a217eb8337cbc9bab1938a2b93fc26fd1520d",
+   "M": 493,
+   "S": ""
+  },
+  "usr/bin/busybox": {
+   "H": "8c464232cb2d50c723ea2116d8dbea17473c2f6937bb7b04e6540ff83ecbb386",
+   "M": 493,
+   "S": ""
+  },
+  "usr/bin/kws_stdin": {
+   "H": "945b00ad6910e57154d7c7f23118983c48c98dd1f7bfc28396309b68b657037c",
+   "M": 493,
+   "S": ""
+  },
+  "usr/bin/multi_wifi_load_driver": {
+   "H": "addac4c821d844996282b102337b292f98742cf471734d4d9ad87db2ebfc2ac1",
+   "M": 493,
+   "S": "usr/bin/multi_wifi_load_driver"
+  },
+  "usr/bin/opus2pcm": {
+   "H": "6b1e369de5f005f57a3e18e1ab54e22e8f44dfec6fac0b0023269b77a41a192b",
+   "M": 493,
+   "S": ""
+  },
+  "usr/bin/pcm2opus": {
+   "H": "c6d77744df7d3f18ddca2e2c3210d6a17c96e07ff1c3ff84338d6b1910e1121d",
+   "M": 493,
+   "S": ""
+  },
+  "usr/bin/wifi_power": {
+   "H": "b38b9e9f2005fa47a1d397b098fd23065c169379a08023e52a69f08895e5728b",
+   "M": 493,
+   "S": "usr/bin/wifi_power"
+  },
+  "usr/lib/alsa/alsa.conf": {
+   "H": "04c6c4f58768ac41dd6d0dadaef2686ea3e19245c5a16ef152b65e46c88af06b",
+   "M": 493,
+   "S": "usr/lib/alsa/alsa.conf"
+  },
+  "usr/lib/alsa/asoundrc": {
+   "H": "bfafaf364bf2765d89785c9143a6cde9f574625e7e527aae40562d7f615b6db2",
+   "M": 493,
+   "S": "usr/lib/alsa/asoundrc"
+  },
+  "usr/lib/alsa/asoundrc_naver": {
+   "H": "d22999052ddff3b2e7e8d141e6bcf83f1d1b9d15a8b801c15eaab8d42c1d7013",
+   "M": 493,
+   "S": "usr/lib/alsa/asoundrc_naver"
+  },
+  "usr/lib/alsa/cards/AACI.conf": {
+   "H": "c6e894381791831b01df3403c5493027bcc22b11b9c018c32df93a8f17794ffe",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/AACI.conf"
+  },
+  "usr/lib/alsa/cards/ATIIXP-MODEM.conf": {
+   "H": "8ec8c18a874dc42f6cf925dff57b9cd8b86f0cda3e8ae9de0c6b382811ee4286",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/ATIIXP-MODEM.conf"
+  },
+  "usr/lib/alsa/cards/ATIIXP-SPDMA.conf": {
+   "H": "6d170d6f797f0b19b05aae4e80961c9b3f6e613c9bb9e5e86598f3d9d516b6f3",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/ATIIXP-SPDMA.conf"
+  },
+  "usr/lib/alsa/cards/ATIIXP.conf": {
+   "H": "d21d8e4ed32566a4cbd4beea6f8f8e3bb61e9f81ef2ed5b26650ada8c1b59714",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/ATIIXP.conf"
+  },
+  "usr/lib/alsa/cards/AU8810.conf": {
+   "H": "ca5b2b36906ef6f4322df049e44148d2c5657768dcbc21c55e696eebe5eeb0fe",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/AU8810.conf"
+  },
+  "usr/lib/alsa/cards/AU8820.conf": {
+   "H": "f396368a200d99288919481bc398996b52e278ebb65f64974bc741dccdf1723a",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/AU8820.conf"
+  },
+  "usr/lib/alsa/cards/AU8830.conf": {
+   "H": "5824b33f63d8884f927688111f38b9b8943747a2ee203646f8bc23ec5a40eae4",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/AU8830.conf"
+  },
+  "usr/lib/alsa/cards/Audigy.conf": {
+   "H": "bbefb1427faf2630976a069c3f90933bbafbb59fe8ecc6db818ac41b282e6ba9",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/Audigy.conf"
+  },
+  "usr/lib/alsa/cards/Audigy2.conf": {
+   "H": "ccbe471e3bbf11f247554cb54f0c4875399e89bf5e2a981afd953a213d69fc70",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/Audigy2.conf"
+  },
+  "usr/lib/alsa/cards/Aureon51.conf": {
+   "H": "d19df3a0680a2b30d6f02e7e4c7e8ce64ec8377065e99996f950384f5725aa50",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/Aureon51.conf"
+  },
+  "usr/lib/alsa/cards/Aureon71.conf": {
+   "H": "42932ae7f66dab14feb522326f7e3297152d3264c58cd5849291a4c5e25a840a",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/Aureon71.conf"
+  },
+  "usr/lib/alsa/cards/CA0106.conf": {
+   "H": "f266de221bf23883494c1d5dea759507ace87a99d96c10e6015d7cec58e01532",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/CA0106.conf"
+  },
+  "usr/lib/alsa/cards/CMI8338-SWIEC.conf": {
+   "H": "7120140996a1a2037f0edb4a9d39c1f1074fd7d6072b6132014c0cb314c52301",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/CMI8338-SWIEC.conf"
+  },
+  "usr/lib/alsa/cards/CMI8338.conf": {
+   "H": "db64d0d74de40d5c975dbceecf64feff164a4cc709ccbfa67958b457a2615218",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/CMI8338.conf"
+  },
+  "usr/lib/alsa/cards/CMI8738-MC6.conf": {
+   "H": "7bd329fd1a9dd3c072fd77ab3167aded92f68f0fdeaf0c77541fd7078c599970",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/CMI8738-MC6.conf"
+  },
+  "usr/lib/alsa/cards/CMI8738-MC8.conf": {
+   "H": "3364ccdfe9b0a559af2c7e1db82a6c136bfce15aeff13babe430d834b599d265",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/CMI8738-MC8.conf"
+  },
+  "usr/lib/alsa/cards/CS46xx.conf": {
+   "H": "578989b4387590a1c766393d1a97a7bcf82d142d53cd01593407836d86b1df51",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/CS46xx.conf"
+  },
+  "usr/lib/alsa/cards/EMU10K1.conf": {
+   "H": "1af4bc6e5ad492a17d5800bdcc74445fc70dfa7d9a9e417dcf252eb2f894c43c",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/EMU10K1.conf"
+  },
+  "usr/lib/alsa/cards/EMU10K1X.conf": {
+   "H": "d9757ba2968693db062f4292e8f1ba90bfd5fdcc59e3020e2323b97c89709051",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/EMU10K1X.conf"
+  },
+  "usr/lib/alsa/cards/ENS1370.conf": {
+   "H": "7e4f5a1d3007a5938c67b7faf2269cbc6c7bf7487797e5c8111574525c75f8bb",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/ENS1370.conf"
+  },
+  "usr/lib/alsa/cards/ENS1371.conf": {
+   "H": "72f5b63f7016d076fc59087ab28b60eba988e9bc41814759fc430b364f42997d",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/ENS1371.conf"
+  },
+  "usr/lib/alsa/cards/ES1968.conf": {
+   "H": "fa3218152521ad798b5770aad93363fd57557c84dd32d630bf273041c21fa5dc",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/ES1968.conf"
+  },
+  "usr/lib/alsa/cards/FM801.conf": {
+   "H": "e71d419171438a274807b09beb5f1c61f9a745a39c8aef500496437f91577da3",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/FM801.conf"
+  },
+  "usr/lib/alsa/cards/GUS.conf": {
+   "H": "8600e6ec5e856554f663eed45dd5a841d8f0b74152d938f73b21f956ee470c93",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/GUS.conf"
+  },
+  "usr/lib/alsa/cards/HDA-Intel.conf": {
+   "H": "0ef3a2ecf52d96a4386003bba727ed974abe0705e1ae029de985674cb275c6b1",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/HDA-Intel.conf"
+  },
+  "usr/lib/alsa/cards/ICE1712.conf": {
+   "H": "e63fe520612f1f8e7e20bb9448b9c84b51d99903cd137ea67d2f23f2ba5afa25",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/ICE1712.conf"
+  },
+  "usr/lib/alsa/cards/ICE1724.conf": {
+   "H": "f6822fa0a6579a16be3576e89713ca1c0235588a572c07b6f3f7da3c365ee2a5",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/ICE1724.conf"
+  },
+  "usr/lib/alsa/cards/ICH-MODEM.conf": {
+   "H": "3b455ac43aeaf36887eec1300c2580fe645499c8f6ef277f193635b0bd5b26c3",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/ICH-MODEM.conf"
+  },
+  "usr/lib/alsa/cards/ICH.conf": {
+   "H": "f9c75faa00c955c5598525617a2d910dd1ffd652dad4f02a47474ee0056f989c",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/ICH.conf"
+  },
+  "usr/lib/alsa/cards/ICH4.conf": {
+   "H": "7f9960dfd64c36137ed73c81851ef1bc55bdcfe00e13593b985cb1dab2c0b2f3",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/ICH4.conf"
+  },
+  "usr/lib/alsa/cards/Maestro3.conf": {
+   "H": "fcfb1f3a97a713fd08ef82c8dad807cd6ad5cc1ed7c3303fb686c06bec703dbd",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/Maestro3.conf"
+  },
+  "usr/lib/alsa/cards/NFORCE.conf": {
+   "H": "ecc32538b9b4ecefbd9a7461179e00662de6c174cbfc9faa561b3ecedb07cbaa",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/NFORCE.conf"
+  },
+  "usr/lib/alsa/cards/PC-Speaker.conf": {
+   "H": "81c407c860d4fe40e3f707f389730987cbe0c89d9876b14c20fa0e929abbe159",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/PC-Speaker.conf"
+  },
+  "usr/lib/alsa/cards/PMac.conf": {
+   "H": "a7389aa90a114f9531b46565d6cf8916ac732262c682ad75bf9d3df239934ef5",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/PMac.conf"
+  },
+  "usr/lib/alsa/cards/PMacToonie.conf": {
+   "H": "7f4993a8b3fd08d01d23ce1b6475b6f9cdbccb893583b88f5fd95e86b448ae29",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/PMacToonie.conf"
+  },
+  "usr/lib/alsa/cards/RME9636.conf": {
+   "H": "4c372e8777d554e4cf9b10ece78d967ef06daadaa0362d46468f927d9062ef5f",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/RME9636.conf"
+  },
+  "usr/lib/alsa/cards/RME9652.conf": {
+   "H": "8a065a1bc0f7e9843e54fc098ccebb049dc85981d93f7e1a24db26f958f33339",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/RME9652.conf"
+  },
+  "usr/lib/alsa/cards/SI7018.conf": {
+   "H": "26f64f56720925ff6dcb4689acd45b48da21798c0b5e976388e6798b96c11a7d",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/SI7018.conf"
+  },
+  "usr/lib/alsa/cards/SI7018/sndoc-mixer.alisp": {
+   "H": "d4985a52bb40b87bdcc9648350a525da6339f22d06d0795b2627baff1ce49685",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/SI7018/sndoc-mixer.alisp"
+  },
+  "usr/lib/alsa/cards/SI7018/sndop-mixer.alisp": {
+   "H": "bcac6ca821cf64871a5107c819c73237f86fecf1125dfd6febea96327d72b367",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/SI7018/sndop-mixer.alisp"
+  },
+  "usr/lib/alsa/cards/TRID4DWAVENX.conf": {
+   "H": "ef288816706d5013d91a213b54c46a38820e57e8f71863641c13854a347d7266",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/TRID4DWAVENX.conf"
+  },
+  "usr/lib/alsa/cards/USB-Audio.conf": {
+   "H": "abe8ecddc6475da1c1217bc6825e51f0f2c81810d0bc4db7867bc04c3e845481",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/USB-Audio.conf"
+  },
+  "usr/lib/alsa/cards/VIA686A.conf": {
+   "H": "13d828536619f7b9aa16d00b6d8231e5e26266aa417dec1c5f293c9d6263e5ce",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/VIA686A.conf"
+  },
+  "usr/lib/alsa/cards/VIA8233.conf": {
+   "H": "939fa6357a9e66704ddfa96ec938ca394b653346077f418f54e787d71381cb5f",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/VIA8233.conf"
+  },
+  "usr/lib/alsa/cards/VIA8233A.conf": {
+   "H": "6e764bac3030eb6c4f5915240c098713d1595ca78bbd0a57ca95874fa9a37efd",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/VIA8233A.conf"
+  },
+  "usr/lib/alsa/cards/VIA8237.conf": {
+   "H": "0f0e315ee372cba39bfcbb4e4e244114dd77410129fb81cb606adbec9c9a28e1",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/VIA8237.conf"
+  },
+  "usr/lib/alsa/cards/VX222.conf": {
+   "H": "39f4fedef3fdab641b954608f8f5f2c1d3ed4c1bb919929286b87a668f586529",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/VX222.conf"
+  },
+  "usr/lib/alsa/cards/VXPocket.conf": {
+   "H": "c5d14491b5de612c7bbc69b4b5989fd1002d93f6fd6a3a672249951f9367a515",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/VXPocket.conf"
+  },
+  "usr/lib/alsa/cards/VXPocket440.conf": {
+   "H": "600ac09279191aded92809840171fdf6184663c6bc8e0c188df255862536e8e7",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/VXPocket440.conf"
+  },
+  "usr/lib/alsa/cards/YMF744.conf": {
+   "H": "d024c523af4e2dbcf967e88b2101ce340bc8dd1c1fa5f5ef3746fffe4ec11d7f",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/YMF744.conf"
+  },
+  "usr/lib/alsa/cards/aliases.alisp": {
+   "H": "1977a320f0525b61e33062c258737514af201c0159b5f7de475fa90da3622088",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/aliases.alisp"
+  },
+  "usr/lib/alsa/cards/aliases.conf": {
+   "H": "7fc95eda5f9ce59da32f94bf98908f1a73e6824ab52a681fa465f8fad55e49fb",
+   "M": 493,
+   "S": "usr/lib/alsa/cards/aliases.conf"
+  },
+  "usr/lib/alsa/dmicarray.conf": {
+   "H": "00cacd63106a3313cdaac9ec35e0fb21c8c2f8be1aba0cdb68d7198aa1c923ea",
+   "M": 493,
+   "S": "usr/lib/alsa/dmicarray.conf"
+  },
+  "usr/lib/alsa/dmicarray_EVB_V0.conf": {
+   "H": "b50979b06b67f96c72a87e571439083d733837be11baf6fbd1435f792072bd05",
+   "M": 493,
+   "S": "usr/lib/alsa/dmicarray_EVB_V0.conf"
+  },
+  "usr/lib/alsa/dmicarray_EVB_V1.conf": {
+   "H": "00cacd63106a3313cdaac9ec35e0fb21c8c2f8be1aba0cdb68d7198aa1c923ea",
+   "M": 493,
+   "S": "usr/lib/alsa/dmicarray_EVB_V1.conf"
+  },
+  "usr/lib/alsa/dmixer.conf": {
+   "H": "05c038ebeee032f2bf019aeab0ea245cfe943d9682c70eb498682c4b0d4a7de8",
+   "M": 493,
+   "S": "usr/lib/alsa/dmixer.conf"
+  },
+  "usr/lib/alsa/dmixer_48k.conf": {
+   "H": "5f1bf37d790a4884141f24cbeb21483572bd72f4df5708a2bd95355bf3661d76",
+   "M": 493,
+   "S": "usr/lib/alsa/dmixer_48k.conf"
+  },
+  "usr/lib/alsa/pcm/center_lfe.conf": {
+   "H": "e0f1d7c2b3bdf6acf3736b008824bcd274c33998072b3a1a0c74426753e12cc1",
+   "M": 493,
+   "S": "usr/lib/alsa/pcm/center_lfe.conf"
+  },
+  "usr/lib/alsa/pcm/default.conf": {
+   "H": "ec4e9a2f87b3f68002b98d52ba978f001d8d4ef4abd2af27a9b3ad16f4fc4f6d",
+   "M": 493,
+   "S": "usr/lib/alsa/pcm/default.conf"
+  },
+  "usr/lib/alsa/pcm/dmix.conf": {
+   "H": "7518b62c28fa523623170910abd22d798e2c6093d575f45ab4804df2de1e1ecf",
+   "M": 493,
+   "S": "usr/lib/alsa/pcm/dmix.conf"
+  },
+  "usr/lib/alsa/pcm/dpl.conf": {
+   "H": "ccec7c194270433c2dcdf3622b2ef25e3197020da800662c6111ff8b8638f30b",
+   "M": 493,
+   "S": "usr/lib/alsa/pcm/dpl.conf"
+  },
+  "usr/lib/alsa/pcm/dsnoop.conf": {
+   "H": "63a9955882339c745bb4f7588ddcf685df4a909d9041ea09eb03720514e9f106",
+   "M": 493,
+   "S": "usr/lib/alsa/pcm/dsnoop.conf"
+  },
+  "usr/lib/alsa/pcm/front.conf": {
+   "H": "f89b6abc45ddf345cba76120a2c4d95078a7fa37a960ce163445a71b23d594bd",
+   "M": 493,
+   "S": "usr/lib/alsa/pcm/front.conf"
+  },
+  "usr/lib/alsa/pcm/iec958.conf": {
+   "H": "7bc676caeacf1e4e64b7d5c47ada8e7a1ee2ae61b973aa7b36821244e3b03da3",
+   "M": 493,
+   "S": "usr/lib/alsa/pcm/iec958.conf"
+  },
+  "usr/lib/alsa/pcm/modem.conf": {
+   "H": "c9ceedecf7a20b212c7ab641a3bf3f03a2b8a8720cb40c0547458e0f5f4024c5",
+   "M": 493,
+   "S": "usr/lib/alsa/pcm/modem.conf"
+  },
+  "usr/lib/alsa/pcm/rear.conf": {
+   "H": "d4303cffe70f686507966660719f605049e2a8fbb38ed3773614da3fce026802",
+   "M": 493,
+   "S": "usr/lib/alsa/pcm/rear.conf"
+  },
+  "usr/lib/alsa/pcm/side.conf": {
+   "H": "caf5ac243333775f9a56df77d1e4c0b47f8ec09e75a1b2f81207809b322a3d61",
+   "M": 493,
+   "S": "usr/lib/alsa/pcm/side.conf"
+  },
+  "usr/lib/alsa/pcm/surround40.conf": {
+   "H": "b9225ddc8b8c4fd904719b0620474553f78d225b4273e08a3449f7cff155be35",
+   "M": 493,
+   "S": "usr/lib/alsa/pcm/surround40.conf"
+  },
+  "usr/lib/alsa/pcm/surround41.conf": {
+   "H": "0d1ba5e6358e1ab03db4583e0396665dc00b7267a4d267fe9fd739131b2f8bdf",
+   "M": 493,
+   "S": "usr/lib/alsa/pcm/surround41.conf"
+  },
+  "usr/lib/alsa/pcm/surround50.conf": {
+   "H": "87e96a8046301ace9f2cd352a0941756104d73de499c35f5fce1e381e6e134f1",
+   "M": 493,
+   "S": "usr/lib/alsa/pcm/surround50.conf"
+  },
+  "usr/lib/alsa/pcm/surround51.conf": {
+   "H": "567c4823c5747bb48baf81f9b95530267779505f1b232cbec0fa67884db51767",
+   "M": 493,
+   "S": "usr/lib/alsa/pcm/surround51.conf"
+  },
+  "usr/lib/alsa/pcm/surround71.conf": {
+   "H": "e44b72c02867d8ddb13f32343e4d785b1f5f3e23b4b38fea3e10c55dedfdcf39",
+   "M": 493,
+   "S": "usr/lib/alsa/pcm/surround71.conf"
+  },
+  "usr/lib/alsa/sndo-mixer.alisp": {
+   "H": "29b2162fc2734803c6cef14cd75855ee0358bd31110bb42137dba054a2ddd5fb",
+   "M": 493,
+   "S": "usr/lib/alsa/sndo-mixer.alisp"
+  },
+  "usr/lib/ld-2.25.so": {
+   "H": "a811d16857ad5292c37c4727e452c33b94acd63a15cf9a7e7f392b9d4f801e20",
+   "M": 493,
+   "S": "usr/lib/ld-2.25.so"
+  },
+  "usr/lib/ld-musl-armhf.so.1": {
+   "H": "93b91c7bb1e15f855bbc4286d046bdf9af5b0be72ea7863c31722fa39422e5ec",
+   "M": 493,
+   "S": ""
+  },
+  "usr/lib/libasound.so.2.0.0": {
+   "H": "9da75aee71ace209346dd25042e8adcdb4df50cba7828b1e06064af1bfca7036",
+   "M": 493,
+   "S": "usr/lib/libasound.so.2.0.0"
+  },
+  "usr/lib/libc-2.25.so": {
+   "H": "e82cfb84d3ae37043654eddc750a01646ed450e00461c1360e7f1272815304d6",
+   "M": 493,
+   "S": "usr/lib/libc-2.25.so"
+  },
+  "usr/lib/libclova_wifi_storage.so": {
+   "H": "000866bd4c6fde485bc4fd7985012ddf825a715b4bd36c594e6d35d0708e203f",
+   "M": 493,
+   "S": "usr/lib/libclova_wifi_storage.so"
+  },
+  "usr/lib/libcrypto.so.1.1": {
+   "H": "11e1ce020a8121678aea2aed2588ab6f14d3de205f8010ce31222fb48dc5fa7f",
+   "M": 493,
+   "S": "usr/lib/libcrypto.so.1.1"
+  },
+  "usr/lib/libdl-2.25.so": {
+   "H": "9f10e6f043bb1233ea279bbc32604ab1f0036bdc060a03efbbd8a1ed9c0c0505",
+   "M": 493,
+   "S": "usr/lib/libdl-2.25.so"
+  },
+  "usr/lib/libjson-c.so.4.0.0": {
+   "H": "1bea263d674faea92bac355beac24f0250879c79c2752becc78f97ed7914f928",
+   "M": 493,
+   "S": "usr/lib/libjson-c.so.4.0.0"
+  },
+  "usr/lib/libm-2.25.so": {
+   "H": "c0188f234f9b87698c49b973795d62c63334df133ffe63a9e1cb2754bca3d6d8",
+   "M": 493,
+   "S": "usr/lib/libm-2.25.so"
+  },
+  "usr/lib/libmbedcrypto.so.2.7.5": {
+   "H": "d6ddc1b2ce69441a28dd6a3e93ec6ef322513fa6d8f4b82b18d92c5a565f401b",
+   "M": 493,
+   "S": "usr/lib/libmbedcrypto.so.2.7.5"
+  },
+  "usr/lib/libnl-3.so.200.22.0": {
+   "H": "848084372ceaf41f8ff7b371b4613926598c97ae4ecda011110d4ad561a5926a",
+   "M": 493,
+   "S": "usr/lib/libnl-3.so.200.22.0"
+  },
+  "usr/lib/libnl-genl-3.so.200.22.0": {
+   "H": "00c233525a2b14ef94134e030f1ff3f291aad76a651c7b61e8929651e54d8617",
+   "M": 493,
+   "S": "usr/lib/libnl-genl-3.so.200.22.0"
+  },
+  "usr/lib/libnsl-2.25.so": {
+   "H": "f588d6fe6f6ad63893c81f501b5c738b65d59f519e03ecd201164a8bef786e7b",
+   "M": 493,
+   "S": "usr/lib/libnsl-2.25.so"
+  },
+  "usr/lib/libnss_dns-2.25.so": {
+   "H": "7220bab9da890381391edd3eb0e084a0d2c5a69462e1dbe14146085ad2a2b29d",
+   "M": 493,
+   "S": "usr/lib/libnss_dns-2.25.so"
+  },
+  "usr/lib/libnss_files-2.25.so": {
+   "H": "5f14f4014060f01124505c836ae4bf30b14e346d07bea680e5e457cf5736d9d8",
+   "M": 493,
+   "S": "usr/lib/libnss_files-2.25.so"
+  },
+  "usr/lib/libpthread-2.25.so": {
+   "H": "672427a82fabf5882dd7e83836affd2ec7aa0350d2b0d0b5b3bb028d98434eb0",
+   "M": 493,
+   "S": "usr/lib/libpthread-2.25.so"
+  },
+  "usr/lib/libresolv-2.25.so": {
+   "H": "436bf911dab0308b7b37c21eece5bbf855cdee4528c3fde8f4b238c19bd3793e",
+   "M": 493,
+   "S": "usr/lib/libresolv-2.25.so"
+  },
+  "usr/lib/librt-2.25.so": {
+   "H": "433787ef589697b347ba67ac5d2820a81161b6e6ba9bda745fdbe06977de907c",
+   "M": 493,
+   "S": "usr/lib/librt-2.25.so"
+  },
+  "usr/lib/libssl.so.1.1": {
+   "H": "23d1c3efca6e83b2a972f8d0db72831fb5c702c13be18ac1ad3b38b8f6a6ca7e",
+   "M": 493,
+   "S": "usr/lib/libssl.so.1.1"
+  },
+  "usr/lib/libusb-1.0.so.0.1.0": {
+   "H": "93c20f6faa8161dfe84cf4df94b6e36c68846583913df941d852d456b6f86305",
+   "M": 493,
+   "S": "usr/lib/libusb-1.0.so.0.1.0"
+  },
+  "usr/lib/libuv.so.1.0.0": {
+   "H": "ac799e0838011b5b28013230a325963f4fffb37354da64d1af0dd00220446420",
+   "M": 493,
+   "S": "usr/lib/libuv.so.1.0.0"
+  },
+  "usr/lib/modules/4.9.68/kernel/broadcom/wifi/dhd.ko": {
+   "H": "cc2899039b04037b62369ca79d5836eb1451e8d9d0aece45fe051d5ce6698f80",
+   "M": 420,
+   "S": "usr/lib/modules/4.9.68/kernel/broadcom/wifi/dhd.ko"
+  },
+  "usr/lib/modules/4.9.68/kernel/drivers/bluetooth/btqca.ko": {
+   "H": "7d2e12410694adcc70a254c6d72f4fa9ecebcb864705463c4df24c5f28ee0af0",
+   "M": 420,
+   "S": "usr/lib/modules/4.9.68/kernel/drivers/bluetooth/btqca.ko"
+  },
+  "usr/lib/modules/4.9.68/kernel/drivers/bluetooth/hci_uart.ko": {
+   "H": "c7a1399d3980be7ac28ed66e31fb1400485e21a64aa342f5dc06271e37add3bc",
+   "M": 420,
+   "S": "usr/lib/modules/4.9.68/kernel/drivers/bluetooth/hci_uart.ko"
+  },
+  "usr/lib/modules/4.9.68/kernel/fs/efivarfs/efivarfs.ko": {
+   "H": "189086d894b0fe965da547de5284e2dab9a1ea9c119ef729cdb13f268f2939d5",
+   "M": 420,
+   "S": "usr/lib/modules/4.9.68/kernel/fs/efivarfs/efivarfs.ko"
+  },
+  "usr/lib/modules/4.9.68/kernel/net/bridge/br_netfilter.ko": {
+   "H": "7866063ae23d5b2d0d337f893ed503bd6180209cf8f559ef61aafc56f5c4dc6e",
+   "M": 420,
+   "S": "usr/lib/modules/4.9.68/kernel/net/bridge/br_netfilter.ko"
+  },
+  "usr/lib/modules/4.9.68/kernel/sound/drivers/snd-aloop.ko": {
+   "H": "a37082e16ecb324853f9fcce0551069a3355932d02caf638513ddc3206369e77",
+   "M": 420,
+   "S": "usr/lib/modules/4.9.68/kernel/sound/drivers/snd-aloop.ko"
+  },
+  "usr/lib/modules/4.9.68/modules.alias": {
+   "H": "ac33eaba4f191a2fa3a8f0e201c5623a88e2859a25a79074e2044fa28005168b",
+   "M": 420,
+   "S": "usr/lib/modules/4.9.68/modules.alias"
+  },
+  "usr/lib/modules/4.9.68/modules.alias.bin": {
+   "H": "60e913aa711568efabcf2428c5a2e81794c8cd3f029161b5d4770372f287211c",
+   "M": 420,
+   "S": "usr/lib/modules/4.9.68/modules.alias.bin"
+  },
+  "usr/lib/modules/4.9.68/modules.builtin": {
+   "H": "4b7c944911c8c86836631cd96890ab72b99237b0be239a72defb5c509cdfb3b8",
+   "M": 420,
+   "S": "usr/lib/modules/4.9.68/modules.builtin"
+  },
+  "usr/lib/modules/4.9.68/modules.builtin.bin": {
+   "H": "c42cf49fb45fae3e4746fd61ddcd223a9922f9ef2f35d8f8b1b81e23431b3dec",
+   "M": 420,
+   "S": "usr/lib/modules/4.9.68/modules.builtin.bin"
+  },
+  "usr/lib/modules/4.9.68/modules.dep": {
+   "H": "473fd89200361228390eda9d4676d8f9a4f55a45dbbf0c3287feee5137a5f8e6",
+   "M": 420,
+   "S": "usr/lib/modules/4.9.68/modules.dep"
+  },
+  "usr/lib/modules/4.9.68/modules.dep.bin": {
+   "H": "5848a4b0661bf82ee9da9432d95602c094f331095f61708dcb7bae9f38af2efc",
+   "M": 420,
+   "S": "usr/lib/modules/4.9.68/modules.dep.bin"
+  },
+  "usr/lib/modules/4.9.68/modules.devname": {
+   "H": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "M": 420,
+   "S": "usr/lib/modules/4.9.68/modules.devname"
+  },
+  "usr/lib/modules/4.9.68/modules.order": {
+   "H": "6919adb8d5a3881d0c4a68b8b01e206d427ee77e052144f98a634474852fd952",
+   "M": 420,
+   "S": "usr/lib/modules/4.9.68/modules.order"
+  },
+  "usr/lib/modules/4.9.68/modules.softdep": {
+   "H": "ac2de753255c506934be29e69261f1485f51ee9cf9c2bf467bcc0c4cf95f8713",
+   "M": 420,
+   "S": "usr/lib/modules/4.9.68/modules.softdep"
+  },
+  "usr/lib/modules/4.9.68/modules.symbols": {
+   "H": "9cc2d249ab1a6c11d1f4bb529e2bb2f09bf789833de293662934c67c245a67c2",
+   "M": 420,
+   "S": "usr/lib/modules/4.9.68/modules.symbols"
+  },
+  "usr/lib/modules/4.9.68/modules.symbols.bin": {
+   "H": "d286d7437a878784d21c2eaa752bbe3b08a115a054215caeb74fce3268fa0435",
+   "M": 420,
+   "S": "usr/lib/modules/4.9.68/modules.symbols.bin"
+  },
+  "usr/local/bin/clova-led": {
+   "H": "12f1d60db9cd9cbbf5ae045043feb548f2d09a7d5ad5c0473b292238df1fcdfc",
+   "M": 493,
+   "S": ""
+  },
+  "usr/local/sbin/clova-xiaozhi-led-pipe.sh": {
+   "H": "677dc5621a665bda92c74a45f6d5f5e19bb6943fa4db712873f1bc6e03071096",
+   "M": 493,
+   "S": ""
+  },
+  "usr/sbin/dnsmasq": {
+   "H": "f3d6b96bad5774faf08b180fdd42bf7f8b0f6c86bbb830ff488c6baa3a0b7b6a",
+   "M": 493,
+   "S": ""
+  },
+  "usr/sbin/hostapd": {
+   "H": "534e0c09129713c84bb157e097f4cb78aa91d556978b49adf170c34a5350db38",
+   "M": 493,
+   "S": ""
+  },
+  "usr/sbin/iw": {
+   "H": "bf4ac9f129db72b2de47c26b2547bf905c6cb5f454b02829e524ce6345a4ae00",
+   "M": 493,
+   "S": ""
+  },
+  "usr/sbin/wpa_cli": {
+   "H": "6172f6e67cb951d2a3a344b01f5a5ce6fa5cf976e285046f8e4681977d1cfb68",
+   "M": 493,
+   "S": "usr/sbin/wpa_cli"
+  },
+  "usr/sbin/wpa_supplicant": {
+   "H": "5eb8b3a92438857fbace13b714cdaf91cd6671ca76a78cc96ff3e5ad01d36ac9",
+   "M": 493,
+   "S": "usr/sbin/wpa_supplicant"
+  },
+  "usr/share/udhcpc/default.script": {
+   "H": "f9c7f03032e4451f49825c012b1a6f762158b20ce5ecbca07e9699bf0174b560",
+   "M": 493,
+   "S": "usr/share/udhcpc/default.script"
+  }
+ },
+ "L": {
+  "etc/resolv.conf": "../tmp/resolv.conf",
+  "opt/clova-wifi/bin/ip6tables": "xtables-legacy-multi",
+  "opt/clova-wifi/bin/iptables": "xtables-legacy-multi",
+  "opt/ssh/lib/libc.musl-aarch64.so.1": "ld-musl-aarch64.so.1",
+  "opt/xiaozhi/bin/arecord": "/opt/xiaozhi/bin/aplay",
+  "opt/xiaozhi/lib/libasound.so.2": "libasound.so.2.0.0",
+  "opt/xiaozhi/lib/libc.musl-armv7.so.1": "/lib/ld-musl-armhf.so.1",
+  "opt/xiaozhi/lib/libnl-3.so.200": "libnl-3.so.200.26.0",
+  "opt/xiaozhi/lib/libnl-genl-3.so.200": "libnl-genl-3.so.200.26.0",
+  "opt/xiaozhi/lib/libopus.so.0": "libopus.so.0.10.1",
+  "usr/bin/[": "busybox",
+  "usr/bin/[[": "busybox",
+  "usr/bin/ar": "busybox",
+  "usr/bin/ash": "busybox",
+  "usr/bin/awk": "busybox",
+  "usr/bin/basename": "busybox",
+  "usr/bin/cat": "busybox",
+  "usr/bin/catv": "busybox",
+  "usr/bin/chattr": "busybox",
+  "usr/bin/chgrp": "busybox",
+  "usr/bin/chmod": "busybox",
+  "usr/bin/chown": "busybox",
+  "usr/bin/chrt": "busybox",
+  "usr/bin/chvt": "busybox",
+  "usr/bin/cksum": "busybox",
+  "usr/bin/clear": "busybox",
+  "usr/bin/cmp": "busybox",
+  "usr/bin/cp": "busybox",
+  "usr/bin/cpio": "busybox",
+  "usr/bin/crontab": "busybox",
+  "usr/bin/cut": "busybox",
+  "usr/bin/date": "busybox",
+  "usr/bin/dc": "busybox",
+  "usr/bin/dd": "busybox",
+  "usr/bin/deallocvt": "busybox",
+  "usr/bin/df": "busybox",
+  "usr/bin/diff": "busybox",
+  "usr/bin/dirname": "busybox",
+  "usr/bin/dnsdomainname": "busybox",
+  "usr/bin/dos2unix": "busybox",
+  "usr/bin/du": "busybox",
+  "usr/bin/dumpkmap": "busybox",
+  "usr/bin/echo": "busybox",
+  "usr/bin/egrep": "busybox",
+  "usr/bin/eject": "busybox",
+  "usr/bin/env": "busybox",
+  "usr/bin/expr": "busybox",
+  "usr/bin/false": "busybox",
+  "usr/bin/fdflush": "busybox",
+  "usr/bin/fgrep": "busybox",
+  "usr/bin/find": "busybox",
+  "usr/bin/fold": "busybox",
+  "usr/bin/free": "busybox",
+  "usr/bin/fuser": "busybox",
+  "usr/bin/getopt": "busybox",
+  "usr/bin/grep": "busybox",
+  "usr/bin/gunzip": "busybox",
+  "usr/bin/gzip": "busybox",
+  "usr/bin/head": "busybox",
+  "usr/bin/hostid": "busybox",
+  "usr/bin/hostname": "busybox",
+  "usr/bin/id": "busybox",
+  "usr/bin/install": "busybox",
+  "usr/bin/ipcrm": "busybox",
+  "usr/bin/ipcs": "busybox",
+  "usr/bin/kill": "busybox",
+  "usr/bin/killall": "busybox",
+  "usr/bin/last": "busybox",
+  "usr/bin/less": "busybox",
+  "usr/bin/linux32": "busybox",
+  "usr/bin/linux64": "busybox",
+  "usr/bin/ln": "busybox",
+  "usr/bin/logger": "busybox",
+  "usr/bin/login": "busybox",
+  "usr/bin/logname": "busybox",
+  "usr/bin/ls": "busybox",
+  "usr/bin/lsattr": "busybox",
+  "usr/bin/lsof": "busybox",
+  "usr/bin/lspci": "busybox",
+  "usr/bin/lsusb": "busybox",
+  "usr/bin/lzcat": "busybox",
+  "usr/bin/lzma": "busybox",
+  "usr/bin/lzopcat": "busybox",
+  "usr/bin/md5sum": "busybox",
+  "usr/bin/mesg": "busybox",
+  "usr/bin/microcom": "busybox",
+  "usr/bin/mkdir": "busybox",
+  "usr/bin/mkfifo": "busybox",
+  "usr/bin/mknod": "busybox",
+  "usr/bin/mkpasswd": "busybox",
+  "usr/bin/mktemp": "busybox",
+  "usr/bin/more": "busybox",
+  "usr/bin/mount": "busybox",
+  "usr/bin/mountpoint": "busybox",
+  "usr/bin/mt": "busybox",
+  "usr/bin/mv": "busybox",
+  "usr/bin/netstat": "busybox",
+  "usr/bin/nice": "busybox",
+  "usr/bin/nohup": "busybox",
+  "usr/bin/nslookup": "busybox",
+  "usr/bin/od": "busybox",
+  "usr/bin/openvt": "busybox",
+  "usr/bin/patch": "busybox",
+  "usr/bin/pidof": "busybox",
+  "usr/bin/ping": "busybox",
+  "usr/bin/pipe_progress": "busybox",
+  "usr/bin/pkill": "busybox",
+  "usr/bin/printenv": "busybox",
+  "usr/bin/printf": "busybox",
+  "usr/bin/ps": "busybox",
+  "usr/bin/pwd": "busybox",
+  "usr/bin/readlink": "busybox",
+  "usr/bin/realpath": "busybox",
+  "usr/bin/reset": "busybox",
+  "usr/bin/resize": "busybox",
+  "usr/bin/rm": "busybox",
+  "usr/bin/rmdir": "busybox",
+  "usr/bin/run-parts": "busybox",
+  "usr/bin/sed": "busybox",
+  "usr/bin/seq": "busybox",
+  "usr/bin/setarch": "busybox",
+  "usr/bin/setkeycodes": "busybox",
+  "usr/bin/setserial": "busybox",
+  "usr/bin/sh": "busybox",
+  "usr/bin/sha1sum": "busybox",
+  "usr/bin/sha256sum": "busybox",
+  "usr/bin/sha3sum": "busybox",
+  "usr/bin/sha512sum": "busybox",
+  "usr/bin/sleep": "busybox",
+  "usr/bin/sort": "busybox",
+  "usr/bin/strings": "busybox",
+  "usr/bin/stty": "busybox",
+  "usr/bin/svc": "busybox",
+  "usr/bin/sync": "busybox",
+  "usr/bin/tail": "busybox",
+  "usr/bin/tar": "busybox",
+  "usr/bin/tee": "busybox",
+  "usr/bin/telnet": "busybox",
+  "usr/bin/test": "busybox",
+  "usr/bin/tftp": "busybox",
+  "usr/bin/time": "busybox",
+  "usr/bin/top": "busybox",
+  "usr/bin/touch": "busybox",
+  "usr/bin/tr": "busybox",
+  "usr/bin/traceroute": "busybox",
+  "usr/bin/true": "busybox",
+  "usr/bin/truncate": "busybox",
+  "usr/bin/tty": "busybox",
+  "usr/bin/umount": "busybox",
+  "usr/bin/uname": "busybox",
+  "usr/bin/uniq": "busybox",
+  "usr/bin/unix2dos": "busybox",
+  "usr/bin/unlink": "busybox",
+  "usr/bin/unlzma": "busybox",
+  "usr/bin/unlzop": "busybox",
+  "usr/bin/unxz": "busybox",
+  "usr/bin/unzip": "busybox",
+  "usr/bin/uptime": "busybox",
+  "usr/bin/usleep": "busybox",
+  "usr/bin/uudecode": "busybox",
+  "usr/bin/uuencode": "busybox",
+  "usr/bin/vi": "busybox",
+  "usr/bin/vlock": "busybox",
+  "usr/bin/watch": "busybox",
+  "usr/bin/wc": "busybox",
+  "usr/bin/which": "busybox",
+  "usr/bin/who": "busybox",
+  "usr/bin/whoami": "busybox",
+  "usr/bin/xargs": "busybox",
+  "usr/bin/xz": "busybox",
+  "usr/bin/xzcat": "busybox",
+  "usr/bin/yes": "busybox",
+  "usr/bin/zcat": "busybox",
+  "usr/lib/ld-linux-armhf.so.3": "ld-2.25.so",
+  "usr/lib/libasound.so.2": "libasound.so.2.0.0",
+  "usr/lib/libc.so.6": "libc-2.25.so",
+  "usr/lib/libdl.so.2": "libdl-2.25.so",
+  "usr/lib/libjson-c.so.4": "libjson-c.so.4.0.0",
+  "usr/lib/libm.so.6": "libm-2.25.so",
+  "usr/lib/libmbedcrypto.so.2": "libmbedcrypto.so.2.7.5",
+  "usr/lib/libnl-3.so.200": "libnl-3.so.200.22.0",
+  "usr/lib/libnl-genl-3.so.200": "libnl-genl-3.so.200.22.0",
+  "usr/lib/libnsl.so.1": "libnsl-2.25.so",
+  "usr/lib/libnss_dns.so.2": "libnss_dns-2.25.so",
+  "usr/lib/libnss_files.so.2": "libnss_files-2.25.so",
+  "usr/lib/libpthread.so.0": "libpthread-2.25.so",
+  "usr/lib/libresolv.so.2": "libresolv-2.25.so",
+  "usr/lib/librt.so.1": "librt-2.25.so",
+  "usr/lib/libusb-1.0.so.0": "libusb-1.0.so.0.1.0",
+  "usr/lib/libuv.so.1": "libuv.so.1.0.0",
+  "usr/sbin/addgroup": "../bin/busybox",
+  "usr/sbin/adduser": "../bin/busybox",
+  "usr/sbin/arp": "../bin/busybox",
+  "usr/sbin/arping": "../bin/busybox",
+  "usr/sbin/brctl": "../bin/busybox",
+  "usr/sbin/chroot": "../bin/busybox",
+  "usr/sbin/crond": "../bin/busybox",
+  "usr/sbin/delgroup": "../bin/busybox",
+  "usr/sbin/deluser": "../bin/busybox",
+  "usr/sbin/devmem": "../bin/busybox",
+  "usr/sbin/dnsd": "../bin/busybox",
+  "usr/sbin/ether-wake": "../bin/busybox",
+  "usr/sbin/fbset": "../bin/busybox",
+  "usr/sbin/fdformat": "../bin/busybox",
+  "usr/sbin/freeramdisk": "../bin/busybox",
+  "usr/sbin/fsck": "../bin/busybox",
+  "usr/sbin/getty": "../bin/busybox",
+  "usr/sbin/halt": "../bin/busybox",
+  "usr/sbin/hdparm": "../bin/busybox",
+  "usr/sbin/hwclock": "../bin/busybox",
+  "usr/sbin/i2cdetect": "../bin/busybox",
+  "usr/sbin/i2cdump": "../bin/busybox",
+  "usr/sbin/i2cget": "../bin/busybox",
+  "usr/sbin/i2cset": "../bin/busybox",
+  "usr/sbin/ifconfig": "../bin/busybox",
+  "usr/sbin/ifdown": "../bin/busybox",
+  "usr/sbin/ifup": "../bin/busybox",
+  "usr/sbin/inetd": "../bin/busybox",
+  "usr/sbin/init": "../bin/busybox",
+  "usr/sbin/insmod": "../bin/busybox",
+  "usr/sbin/ip": "../bin/busybox",
+  "usr/sbin/ipaddr": "../bin/busybox",
+  "usr/sbin/iplink": "../bin/busybox",
+  "usr/sbin/ipneigh": "../bin/busybox",
+  "usr/sbin/iproute": "../bin/busybox",
+  "usr/sbin/iprule": "../bin/busybox",
+  "usr/sbin/iptunnel": "../bin/busybox",
+  "usr/sbin/killall5": "../bin/busybox",
+  "usr/sbin/klogd": "../bin/busybox",
+  "usr/sbin/loadfont": "../bin/busybox",
+  "usr/sbin/loadkmap": "../bin/busybox",
+  "usr/sbin/losetup": "../bin/busybox",
+  "usr/sbin/lsmod": "../bin/busybox",
+  "usr/sbin/makedevs": "../bin/busybox",
+  "usr/sbin/mdev": "../bin/busybox",
+  "usr/sbin/mkdosfs": "../bin/busybox",
+  "usr/sbin/mke2fs": "../bin/busybox",
+  "usr/sbin/modprobe": "../bin/busybox",
+  "usr/sbin/nameif": "../bin/busybox",
+  "usr/sbin/pivot_root": "../bin/busybox",
+  "usr/sbin/poweroff": "../bin/busybox",
+  "usr/sbin/rdate": "../bin/busybox",
+  "usr/sbin/reboot": "../bin/busybox",
+  "usr/sbin/rmmod": "../bin/busybox",
+  "usr/sbin/route": "../bin/busybox",
+  "usr/sbin/runlevel": "../bin/busybox",
+  "usr/sbin/setconsole": "../bin/busybox",
+  "usr/sbin/setlogcons": "../bin/busybox",
+  "usr/sbin/start-stop-daemon": "../bin/busybox",
+  "usr/sbin/sulogin": "../bin/busybox",
+  "usr/sbin/switch_root": "../bin/busybox",
+  "usr/sbin/sysctl": "../bin/busybox",
+  "usr/sbin/syslogd": "../bin/busybox",
+  "usr/sbin/udhcpc": "../bin/busybox",
+  "usr/sbin/udhcpd": "../bin/busybox",
+  "usr/sbin/uevent": "../bin/busybox",
+  "usr/sbin/vconfig": "../bin/busybox",
+  "usr/sbin/watchdog": "../bin/busybox",
+  "usr/share/alsa": "../lib/alsa",
+  "var/lock": "../run/lock",
+  "var/log": "../tmp",
+  "var/run": "../run",
+  "var/tmp": "../tmp"
+ },
+ "Pack": "ffb81d5bb4c41a71a3d84a4686beaa7a9cf50fb94adbd53541396110015fa0dc",
+ "Rev": {
+  "1.2019.62": {
+   "etc/bluetooth/BCM4345C0.hcd": "d657de90cbc6e39589688881bbbc39599c4c1d0dac064cbfb1390fa0da6f3fb7",
+   "etc/fstab": "88bce03fde9fa91c52ba2610683ae16393dedd0df5e727eb77a22e8302cca279",
+   "etc/init.d/S10mdev": "1c992f3ebcee54bbe06f1e191188a0af7d38fcd5188f045472b1047c24d8e9c1",
+   "etc/mdev.conf": "f420a5049c85378bdb1751e805bfbf61cb46ee614eb7f4b8f208c772398470bb",
+   "etc/ssl/certs/ca-certificates.crt": "84513b3d46c2a6d80f524190075ec94ec64a9583054bba377992bef57068bf4c",
+   "etc/wifi/6355sd/config.txt": "7ad2043619e7c3b3c510ba3edbf3644c5caa17dbfce82ef8c03771c5fce6dfbe",
+   "etc/wifi/6355sd/fw_bcm43455c0_ag.bin": "f5a1d12002dbfeb2869ad918b783ed733a987bb4caca3e16a1adf41ce7ac34ec",
+   "etc/wifi/6355sd/fw_bcm43455c0_ag_apsta.bin": "f5a1d12002dbfeb2869ad918b783ed733a987bb4caca3e16a1adf41ce7ac34ec",
+   "etc/wifi/6355sd/fw_bcm43455c0_ag_p2p.bin": "df6f3550903dbc0de35072060cee43ef3a9cda4f891fc63a6916729b9bb472a4",
+   "etc/wifi/6355sd/nvram.txt": "230d4b46b7e0f81de0d91e4d79b419ed77035f827c0d83194865b64f0780acb6",
+   "usr/bin/amixer": "b12893f03aac6642b17f57ab6e8cf801aaf36dc871ccc8904b5472e846ea0f9b",
+   "usr/bin/multi_wifi_load_driver": "addac4c821d844996282b102337b292f98742cf471734d4d9ad87db2ebfc2ac1",
+   "usr/bin/wifi_power": "b38b9e9f2005fa47a1d397b098fd23065c169379a08023e52a69f08895e5728b",
+   "usr/lib/alsa/alsa.conf": "04c6c4f58768ac41dd6d0dadaef2686ea3e19245c5a16ef152b65e46c88af06b",
+   "usr/lib/alsa/asoundrc": "bfafaf364bf2765d89785c9143a6cde9f574625e7e527aae40562d7f615b6db2",
+   "usr/lib/alsa/asoundrc_naver": "d22999052ddff3b2e7e8d141e6bcf83f1d1b9d15a8b801c15eaab8d42c1d7013",
+   "usr/lib/alsa/cards/AACI.conf": "c6e894381791831b01df3403c5493027bcc22b11b9c018c32df93a8f17794ffe",
+   "usr/lib/alsa/cards/ATIIXP-MODEM.conf": "8ec8c18a874dc42f6cf925dff57b9cd8b86f0cda3e8ae9de0c6b382811ee4286",
+   "usr/lib/alsa/cards/ATIIXP-SPDMA.conf": "6d170d6f797f0b19b05aae4e80961c9b3f6e613c9bb9e5e86598f3d9d516b6f3",
+   "usr/lib/alsa/cards/ATIIXP.conf": "d21d8e4ed32566a4cbd4beea6f8f8e3bb61e9f81ef2ed5b26650ada8c1b59714",
+   "usr/lib/alsa/cards/AU8810.conf": "ca5b2b36906ef6f4322df049e44148d2c5657768dcbc21c55e696eebe5eeb0fe",
+   "usr/lib/alsa/cards/AU8820.conf": "f396368a200d99288919481bc398996b52e278ebb65f64974bc741dccdf1723a",
+   "usr/lib/alsa/cards/AU8830.conf": "5824b33f63d8884f927688111f38b9b8943747a2ee203646f8bc23ec5a40eae4",
+   "usr/lib/alsa/cards/Audigy.conf": "bbefb1427faf2630976a069c3f90933bbafbb59fe8ecc6db818ac41b282e6ba9",
+   "usr/lib/alsa/cards/Audigy2.conf": "ccbe471e3bbf11f247554cb54f0c4875399e89bf5e2a981afd953a213d69fc70",
+   "usr/lib/alsa/cards/Aureon51.conf": "d19df3a0680a2b30d6f02e7e4c7e8ce64ec8377065e99996f950384f5725aa50",
+   "usr/lib/alsa/cards/Aureon71.conf": "42932ae7f66dab14feb522326f7e3297152d3264c58cd5849291a4c5e25a840a",
+   "usr/lib/alsa/cards/CA0106.conf": "f266de221bf23883494c1d5dea759507ace87a99d96c10e6015d7cec58e01532",
+   "usr/lib/alsa/cards/CMI8338-SWIEC.conf": "7120140996a1a2037f0edb4a9d39c1f1074fd7d6072b6132014c0cb314c52301",
+   "usr/lib/alsa/cards/CMI8338.conf": "db64d0d74de40d5c975dbceecf64feff164a4cc709ccbfa67958b457a2615218",
+   "usr/lib/alsa/cards/CMI8738-MC6.conf": "7bd329fd1a9dd3c072fd77ab3167aded92f68f0fdeaf0c77541fd7078c599970",
+   "usr/lib/alsa/cards/CMI8738-MC8.conf": "3364ccdfe9b0a559af2c7e1db82a6c136bfce15aeff13babe430d834b599d265",
+   "usr/lib/alsa/cards/CS46xx.conf": "578989b4387590a1c766393d1a97a7bcf82d142d53cd01593407836d86b1df51",
+   "usr/lib/alsa/cards/EMU10K1.conf": "1af4bc6e5ad492a17d5800bdcc74445fc70dfa7d9a9e417dcf252eb2f894c43c",
+   "usr/lib/alsa/cards/EMU10K1X.conf": "d9757ba2968693db062f4292e8f1ba90bfd5fdcc59e3020e2323b97c89709051",
+   "usr/lib/alsa/cards/ENS1370.conf": "7e4f5a1d3007a5938c67b7faf2269cbc6c7bf7487797e5c8111574525c75f8bb",
+   "usr/lib/alsa/cards/ENS1371.conf": "72f5b63f7016d076fc59087ab28b60eba988e9bc41814759fc430b364f42997d",
+   "usr/lib/alsa/cards/ES1968.conf": "fa3218152521ad798b5770aad93363fd57557c84dd32d630bf273041c21fa5dc",
+   "usr/lib/alsa/cards/FM801.conf": "e71d419171438a274807b09beb5f1c61f9a745a39c8aef500496437f91577da3",
+   "usr/lib/alsa/cards/GUS.conf": "8600e6ec5e856554f663eed45dd5a841d8f0b74152d938f73b21f956ee470c93",
+   "usr/lib/alsa/cards/HDA-Intel.conf": "0ef3a2ecf52d96a4386003bba727ed974abe0705e1ae029de985674cb275c6b1",
+   "usr/lib/alsa/cards/ICE1712.conf": "e63fe520612f1f8e7e20bb9448b9c84b51d99903cd137ea67d2f23f2ba5afa25",
+   "usr/lib/alsa/cards/ICE1724.conf": "f6822fa0a6579a16be3576e89713ca1c0235588a572c07b6f3f7da3c365ee2a5",
+   "usr/lib/alsa/cards/ICH-MODEM.conf": "3b455ac43aeaf36887eec1300c2580fe645499c8f6ef277f193635b0bd5b26c3",
+   "usr/lib/alsa/cards/ICH.conf": "f9c75faa00c955c5598525617a2d910dd1ffd652dad4f02a47474ee0056f989c",
+   "usr/lib/alsa/cards/ICH4.conf": "7f9960dfd64c36137ed73c81851ef1bc55bdcfe00e13593b985cb1dab2c0b2f3",
+   "usr/lib/alsa/cards/Maestro3.conf": "fcfb1f3a97a713fd08ef82c8dad807cd6ad5cc1ed7c3303fb686c06bec703dbd",
+   "usr/lib/alsa/cards/NFORCE.conf": "ecc32538b9b4ecefbd9a7461179e00662de6c174cbfc9faa561b3ecedb07cbaa",
+   "usr/lib/alsa/cards/PC-Speaker.conf": "81c407c860d4fe40e3f707f389730987cbe0c89d9876b14c20fa0e929abbe159",
+   "usr/lib/alsa/cards/PMac.conf": "a7389aa90a114f9531b46565d6cf8916ac732262c682ad75bf9d3df239934ef5",
+   "usr/lib/alsa/cards/PMacToonie.conf": "7f4993a8b3fd08d01d23ce1b6475b6f9cdbccb893583b88f5fd95e86b448ae29",
+   "usr/lib/alsa/cards/RME9636.conf": "4c372e8777d554e4cf9b10ece78d967ef06daadaa0362d46468f927d9062ef5f",
+   "usr/lib/alsa/cards/RME9652.conf": "8a065a1bc0f7e9843e54fc098ccebb049dc85981d93f7e1a24db26f958f33339",
+   "usr/lib/alsa/cards/SI7018.conf": "26f64f56720925ff6dcb4689acd45b48da21798c0b5e976388e6798b96c11a7d",
+   "usr/lib/alsa/cards/SI7018/sndoc-mixer.alisp": "d4985a52bb40b87bdcc9648350a525da6339f22d06d0795b2627baff1ce49685",
+   "usr/lib/alsa/cards/SI7018/sndop-mixer.alisp": "bcac6ca821cf64871a5107c819c73237f86fecf1125dfd6febea96327d72b367",
+   "usr/lib/alsa/cards/TRID4DWAVENX.conf": "ef288816706d5013d91a213b54c46a38820e57e8f71863641c13854a347d7266",
+   "usr/lib/alsa/cards/USB-Audio.conf": "abe8ecddc6475da1c1217bc6825e51f0f2c81810d0bc4db7867bc04c3e845481",
+   "usr/lib/alsa/cards/VIA686A.conf": "13d828536619f7b9aa16d00b6d8231e5e26266aa417dec1c5f293c9d6263e5ce",
+   "usr/lib/alsa/cards/VIA8233.conf": "939fa6357a9e66704ddfa96ec938ca394b653346077f418f54e787d71381cb5f",
+   "usr/lib/alsa/cards/VIA8233A.conf": "6e764bac3030eb6c4f5915240c098713d1595ca78bbd0a57ca95874fa9a37efd",
+   "usr/lib/alsa/cards/VIA8237.conf": "0f0e315ee372cba39bfcbb4e4e244114dd77410129fb81cb606adbec9c9a28e1",
+   "usr/lib/alsa/cards/VX222.conf": "39f4fedef3fdab641b954608f8f5f2c1d3ed4c1bb919929286b87a668f586529",
+   "usr/lib/alsa/cards/VXPocket.conf": "c5d14491b5de612c7bbc69b4b5989fd1002d93f6fd6a3a672249951f9367a515",
+   "usr/lib/alsa/cards/VXPocket440.conf": "600ac09279191aded92809840171fdf6184663c6bc8e0c188df255862536e8e7",
+   "usr/lib/alsa/cards/YMF744.conf": "d024c523af4e2dbcf967e88b2101ce340bc8dd1c1fa5f5ef3746fffe4ec11d7f",
+   "usr/lib/alsa/cards/aliases.alisp": "1977a320f0525b61e33062c258737514af201c0159b5f7de475fa90da3622088",
+   "usr/lib/alsa/cards/aliases.conf": "7fc95eda5f9ce59da32f94bf98908f1a73e6824ab52a681fa465f8fad55e49fb",
+   "usr/lib/alsa/dmicarray.conf": "00cacd63106a3313cdaac9ec35e0fb21c8c2f8be1aba0cdb68d7198aa1c923ea",
+   "usr/lib/alsa/dmicarray_EVB_V0.conf": "b50979b06b67f96c72a87e571439083d733837be11baf6fbd1435f792072bd05",
+   "usr/lib/alsa/dmicarray_EVB_V1.conf": "00cacd63106a3313cdaac9ec35e0fb21c8c2f8be1aba0cdb68d7198aa1c923ea",
+   "usr/lib/alsa/dmixer.conf": "05c038ebeee032f2bf019aeab0ea245cfe943d9682c70eb498682c4b0d4a7de8",
+   "usr/lib/alsa/dmixer_48k.conf": "5f1bf37d790a4884141f24cbeb21483572bd72f4df5708a2bd95355bf3661d76",
+   "usr/lib/alsa/pcm/center_lfe.conf": "e0f1d7c2b3bdf6acf3736b008824bcd274c33998072b3a1a0c74426753e12cc1",
+   "usr/lib/alsa/pcm/default.conf": "ec4e9a2f87b3f68002b98d52ba978f001d8d4ef4abd2af27a9b3ad16f4fc4f6d",
+   "usr/lib/alsa/pcm/dmix.conf": "7518b62c28fa523623170910abd22d798e2c6093d575f45ab4804df2de1e1ecf",
+   "usr/lib/alsa/pcm/dpl.conf": "ccec7c194270433c2dcdf3622b2ef25e3197020da800662c6111ff8b8638f30b",
+   "usr/lib/alsa/pcm/dsnoop.conf": "63a9955882339c745bb4f7588ddcf685df4a909d9041ea09eb03720514e9f106",
+   "usr/lib/alsa/pcm/front.conf": "f89b6abc45ddf345cba76120a2c4d95078a7fa37a960ce163445a71b23d594bd",
+   "usr/lib/alsa/pcm/iec958.conf": "7bc676caeacf1e4e64b7d5c47ada8e7a1ee2ae61b973aa7b36821244e3b03da3",
+   "usr/lib/alsa/pcm/modem.conf": "c9ceedecf7a20b212c7ab641a3bf3f03a2b8a8720cb40c0547458e0f5f4024c5",
+   "usr/lib/alsa/pcm/rear.conf": "d4303cffe70f686507966660719f605049e2a8fbb38ed3773614da3fce026802",
+   "usr/lib/alsa/pcm/side.conf": "caf5ac243333775f9a56df77d1e4c0b47f8ec09e75a1b2f81207809b322a3d61",
+   "usr/lib/alsa/pcm/surround40.conf": "b9225ddc8b8c4fd904719b0620474553f78d225b4273e08a3449f7cff155be35",
+   "usr/lib/alsa/pcm/surround41.conf": "0d1ba5e6358e1ab03db4583e0396665dc00b7267a4d267fe9fd739131b2f8bdf",
+   "usr/lib/alsa/pcm/surround50.conf": "87e96a8046301ace9f2cd352a0941756104d73de499c35f5fce1e381e6e134f1",
+   "usr/lib/alsa/pcm/surround51.conf": "567c4823c5747bb48baf81f9b95530267779505f1b232cbec0fa67884db51767",
+   "usr/lib/alsa/pcm/surround71.conf": "e44b72c02867d8ddb13f32343e4d785b1f5f3e23b4b38fea3e10c55dedfdcf39",
+   "usr/lib/alsa/sndo-mixer.alisp": "29b2162fc2734803c6cef14cd75855ee0358bd31110bb42137dba054a2ddd5fb",
+   "usr/lib/ld-2.25.so": "a811d16857ad5292c37c4727e452c33b94acd63a15cf9a7e7f392b9d4f801e20",
+   "usr/lib/libasound.so.2.0.0": "5627393f3bc652c59bf4d873408edc11807c3c5ef1e713609f859df203fa83f5",
+   "usr/lib/libc-2.25.so": "e82cfb84d3ae37043654eddc750a01646ed450e00461c1360e7f1272815304d6",
+   "usr/lib/libclova_wifi_storage.so": "622613ec3e961f8b9ad0933dae50c2106225c1275b80c3ba02c1ed17ee9e6cef",
+   "usr/lib/libcrypto.so.1.1": "f8844a98497c4e966dd8488887382909c7a376102d6d218ba0529fdb00b71ad5",
+   "usr/lib/libdl-2.25.so": "9f10e6f043bb1233ea279bbc32604ab1f0036bdc060a03efbbd8a1ed9c0c0505",
+   "usr/lib/libjson-c.so.4.0.0": "f71761a935c1ebe16787430cdff8b2da45d82c1e7a5053517c0edc6d41dafa5d",
+   "usr/lib/libm-2.25.so": "c0188f234f9b87698c49b973795d62c63334df133ffe63a9e1cb2754bca3d6d8",
+   "usr/lib/libmbedcrypto.so.2.7.5": "319025086aba0653ae76e02d69740573a250674d829c42c8e673cce8667a0db2",
+   "usr/lib/libnl-3.so.200.22.0": "848084372ceaf41f8ff7b371b4613926598c97ae4ecda011110d4ad561a5926a",
+   "usr/lib/libnl-genl-3.so.200.22.0": "00c233525a2b14ef94134e030f1ff3f291aad76a651c7b61e8929651e54d8617",
+   "usr/lib/libnsl-2.25.so": "f588d6fe6f6ad63893c81f501b5c738b65d59f519e03ecd201164a8bef786e7b",
+   "usr/lib/libnss_dns-2.25.so": "7220bab9da890381391edd3eb0e084a0d2c5a69462e1dbe14146085ad2a2b29d",
+   "usr/lib/libnss_files-2.25.so": "5f14f4014060f01124505c836ae4bf30b14e346d07bea680e5e457cf5736d9d8",
+   "usr/lib/libpthread-2.25.so": "672427a82fabf5882dd7e83836affd2ec7aa0350d2b0d0b5b3bb028d98434eb0",
+   "usr/lib/libresolv-2.25.so": "436bf911dab0308b7b37c21eece5bbf855cdee4528c3fde8f4b238c19bd3793e",
+   "usr/lib/librt-2.25.so": "433787ef589697b347ba67ac5d2820a81161b6e6ba9bda745fdbe06977de907c",
+   "usr/lib/libssl.so.1.1": "d4ce3a19d4051a6ef8584465e9c11b1f9141cd2f55ededa0ecc6921ba4af22cd",
+   "usr/lib/libusb-1.0.so.0.1.0": "93c20f6faa8161dfe84cf4df94b6e36c68846583913df941d852d456b6f86305",
+   "usr/lib/libuv.so.1.0.0": "94b2f15a33a2311ec99cebb59f225638f70e600d72570cab96793657fee75668",
+   "usr/lib/modules/4.9.68/kernel/broadcom/wifi/dhd.ko": "cc2899039b04037b62369ca79d5836eb1451e8d9d0aece45fe051d5ce6698f80",
+   "usr/lib/modules/4.9.68/kernel/drivers/bluetooth/btqca.ko": "7d2e12410694adcc70a254c6d72f4fa9ecebcb864705463c4df24c5f28ee0af0",
+   "usr/lib/modules/4.9.68/kernel/drivers/bluetooth/hci_uart.ko": "c7a1399d3980be7ac28ed66e31fb1400485e21a64aa342f5dc06271e37add3bc",
+   "usr/lib/modules/4.9.68/kernel/fs/efivarfs/efivarfs.ko": "189086d894b0fe965da547de5284e2dab9a1ea9c119ef729cdb13f268f2939d5",
+   "usr/lib/modules/4.9.68/kernel/net/bridge/br_netfilter.ko": "7866063ae23d5b2d0d337f893ed503bd6180209cf8f559ef61aafc56f5c4dc6e",
+   "usr/lib/modules/4.9.68/kernel/sound/drivers/snd-aloop.ko": "a37082e16ecb324853f9fcce0551069a3355932d02caf638513ddc3206369e77",
+   "usr/lib/modules/4.9.68/modules.alias": "ac33eaba4f191a2fa3a8f0e201c5623a88e2859a25a79074e2044fa28005168b",
+   "usr/lib/modules/4.9.68/modules.alias.bin": "60e913aa711568efabcf2428c5a2e81794c8cd3f029161b5d4770372f287211c",
+   "usr/lib/modules/4.9.68/modules.builtin": "4b7c944911c8c86836631cd96890ab72b99237b0be239a72defb5c509cdfb3b8",
+   "usr/lib/modules/4.9.68/modules.builtin.bin": "c42cf49fb45fae3e4746fd61ddcd223a9922f9ef2f35d8f8b1b81e23431b3dec",
+   "usr/lib/modules/4.9.68/modules.dep": "473fd89200361228390eda9d4676d8f9a4f55a45dbbf0c3287feee5137a5f8e6",
+   "usr/lib/modules/4.9.68/modules.dep.bin": "5848a4b0661bf82ee9da9432d95602c094f331095f61708dcb7bae9f38af2efc",
+   "usr/lib/modules/4.9.68/modules.devname": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "usr/lib/modules/4.9.68/modules.order": "6919adb8d5a3881d0c4a68b8b01e206d427ee77e052144f98a634474852fd952",
+   "usr/lib/modules/4.9.68/modules.softdep": "ac2de753255c506934be29e69261f1485f51ee9cf9c2bf467bcc0c4cf95f8713",
+   "usr/lib/modules/4.9.68/modules.symbols": "9cc2d249ab1a6c11d1f4bb529e2bb2f09bf789833de293662934c67c245a67c2",
+   "usr/lib/modules/4.9.68/modules.symbols.bin": "d286d7437a878784d21c2eaa752bbe3b08a115a054215caeb74fce3268fa0435",
+   "usr/sbin/wpa_cli": "929107590a53f3faac2096da5dc4da3fe7a5bc7e14728467475a54d191104597",
+   "usr/sbin/wpa_supplicant": "369d1873767e51594467f6915767f57fe7b96da08035e8a8b65f4d63bff23f30",
+   "usr/share/udhcpc/default.script": "f9c7f03032e4451f49825c012b1a6f762158b20ce5ecbca07e9699bf0174b560"
+  },
+  "1.2040.70": {
+   "etc/bluetooth/BCM4345C0.hcd": "d657de90cbc6e39589688881bbbc39599c4c1d0dac064cbfb1390fa0da6f3fb7",
+   "etc/fstab": "88bce03fde9fa91c52ba2610683ae16393dedd0df5e727eb77a22e8302cca279",
+   "etc/init.d/S10mdev": "1c992f3ebcee54bbe06f1e191188a0af7d38fcd5188f045472b1047c24d8e9c1",
+   "etc/mdev.conf": "f420a5049c85378bdb1751e805bfbf61cb46ee614eb7f4b8f208c772398470bb",
+   "etc/ssl/certs/ca-certificates.crt": "84513b3d46c2a6d80f524190075ec94ec64a9583054bba377992bef57068bf4c",
+   "etc/wifi/6355sd/config.txt": "7ad2043619e7c3b3c510ba3edbf3644c5caa17dbfce82ef8c03771c5fce6dfbe",
+   "etc/wifi/6355sd/fw_bcm43455c0_ag.bin": "f5a1d12002dbfeb2869ad918b783ed733a987bb4caca3e16a1adf41ce7ac34ec",
+   "etc/wifi/6355sd/fw_bcm43455c0_ag_apsta.bin": "f5a1d12002dbfeb2869ad918b783ed733a987bb4caca3e16a1adf41ce7ac34ec",
+   "etc/wifi/6355sd/fw_bcm43455c0_ag_p2p.bin": "df6f3550903dbc0de35072060cee43ef3a9cda4f891fc63a6916729b9bb472a4",
+   "etc/wifi/6355sd/nvram.txt": "230d4b46b7e0f81de0d91e4d79b419ed77035f827c0d83194865b64f0780acb6",
+   "usr/bin/amixer": "3997aad84e92035566f30ea0d36a720a069d495224ab4242446b1e16f7a3da56",
+   "usr/bin/multi_wifi_load_driver": "addac4c821d844996282b102337b292f98742cf471734d4d9ad87db2ebfc2ac1",
+   "usr/bin/wifi_power": "b38b9e9f2005fa47a1d397b098fd23065c169379a08023e52a69f08895e5728b",
+   "usr/lib/alsa/alsa.conf": "04c6c4f58768ac41dd6d0dadaef2686ea3e19245c5a16ef152b65e46c88af06b",
+   "usr/lib/alsa/asoundrc": "bfafaf364bf2765d89785c9143a6cde9f574625e7e527aae40562d7f615b6db2",
+   "usr/lib/alsa/asoundrc_naver": "d22999052ddff3b2e7e8d141e6bcf83f1d1b9d15a8b801c15eaab8d42c1d7013",
+   "usr/lib/alsa/cards/AACI.conf": "c6e894381791831b01df3403c5493027bcc22b11b9c018c32df93a8f17794ffe",
+   "usr/lib/alsa/cards/ATIIXP-MODEM.conf": "8ec8c18a874dc42f6cf925dff57b9cd8b86f0cda3e8ae9de0c6b382811ee4286",
+   "usr/lib/alsa/cards/ATIIXP-SPDMA.conf": "6d170d6f797f0b19b05aae4e80961c9b3f6e613c9bb9e5e86598f3d9d516b6f3",
+   "usr/lib/alsa/cards/ATIIXP.conf": "d21d8e4ed32566a4cbd4beea6f8f8e3bb61e9f81ef2ed5b26650ada8c1b59714",
+   "usr/lib/alsa/cards/AU8810.conf": "ca5b2b36906ef6f4322df049e44148d2c5657768dcbc21c55e696eebe5eeb0fe",
+   "usr/lib/alsa/cards/AU8820.conf": "f396368a200d99288919481bc398996b52e278ebb65f64974bc741dccdf1723a",
+   "usr/lib/alsa/cards/AU8830.conf": "5824b33f63d8884f927688111f38b9b8943747a2ee203646f8bc23ec5a40eae4",
+   "usr/lib/alsa/cards/Audigy.conf": "bbefb1427faf2630976a069c3f90933bbafbb59fe8ecc6db818ac41b282e6ba9",
+   "usr/lib/alsa/cards/Audigy2.conf": "ccbe471e3bbf11f247554cb54f0c4875399e89bf5e2a981afd953a213d69fc70",
+   "usr/lib/alsa/cards/Aureon51.conf": "d19df3a0680a2b30d6f02e7e4c7e8ce64ec8377065e99996f950384f5725aa50",
+   "usr/lib/alsa/cards/Aureon71.conf": "42932ae7f66dab14feb522326f7e3297152d3264c58cd5849291a4c5e25a840a",
+   "usr/lib/alsa/cards/CA0106.conf": "f266de221bf23883494c1d5dea759507ace87a99d96c10e6015d7cec58e01532",
+   "usr/lib/alsa/cards/CMI8338-SWIEC.conf": "7120140996a1a2037f0edb4a9d39c1f1074fd7d6072b6132014c0cb314c52301",
+   "usr/lib/alsa/cards/CMI8338.conf": "db64d0d74de40d5c975dbceecf64feff164a4cc709ccbfa67958b457a2615218",
+   "usr/lib/alsa/cards/CMI8738-MC6.conf": "7bd329fd1a9dd3c072fd77ab3167aded92f68f0fdeaf0c77541fd7078c599970",
+   "usr/lib/alsa/cards/CMI8738-MC8.conf": "3364ccdfe9b0a559af2c7e1db82a6c136bfce15aeff13babe430d834b599d265",
+   "usr/lib/alsa/cards/CS46xx.conf": "578989b4387590a1c766393d1a97a7bcf82d142d53cd01593407836d86b1df51",
+   "usr/lib/alsa/cards/EMU10K1.conf": "1af4bc6e5ad492a17d5800bdcc74445fc70dfa7d9a9e417dcf252eb2f894c43c",
+   "usr/lib/alsa/cards/EMU10K1X.conf": "d9757ba2968693db062f4292e8f1ba90bfd5fdcc59e3020e2323b97c89709051",
+   "usr/lib/alsa/cards/ENS1370.conf": "7e4f5a1d3007a5938c67b7faf2269cbc6c7bf7487797e5c8111574525c75f8bb",
+   "usr/lib/alsa/cards/ENS1371.conf": "72f5b63f7016d076fc59087ab28b60eba988e9bc41814759fc430b364f42997d",
+   "usr/lib/alsa/cards/ES1968.conf": "fa3218152521ad798b5770aad93363fd57557c84dd32d630bf273041c21fa5dc",
+   "usr/lib/alsa/cards/FM801.conf": "e71d419171438a274807b09beb5f1c61f9a745a39c8aef500496437f91577da3",
+   "usr/lib/alsa/cards/GUS.conf": "8600e6ec5e856554f663eed45dd5a841d8f0b74152d938f73b21f956ee470c93",
+   "usr/lib/alsa/cards/HDA-Intel.conf": "0ef3a2ecf52d96a4386003bba727ed974abe0705e1ae029de985674cb275c6b1",
+   "usr/lib/alsa/cards/ICE1712.conf": "e63fe520612f1f8e7e20bb9448b9c84b51d99903cd137ea67d2f23f2ba5afa25",
+   "usr/lib/alsa/cards/ICE1724.conf": "f6822fa0a6579a16be3576e89713ca1c0235588a572c07b6f3f7da3c365ee2a5",
+   "usr/lib/alsa/cards/ICH-MODEM.conf": "3b455ac43aeaf36887eec1300c2580fe645499c8f6ef277f193635b0bd5b26c3",
+   "usr/lib/alsa/cards/ICH.conf": "f9c75faa00c955c5598525617a2d910dd1ffd652dad4f02a47474ee0056f989c",
+   "usr/lib/alsa/cards/ICH4.conf": "7f9960dfd64c36137ed73c81851ef1bc55bdcfe00e13593b985cb1dab2c0b2f3",
+   "usr/lib/alsa/cards/Maestro3.conf": "fcfb1f3a97a713fd08ef82c8dad807cd6ad5cc1ed7c3303fb686c06bec703dbd",
+   "usr/lib/alsa/cards/NFORCE.conf": "ecc32538b9b4ecefbd9a7461179e00662de6c174cbfc9faa561b3ecedb07cbaa",
+   "usr/lib/alsa/cards/PC-Speaker.conf": "81c407c860d4fe40e3f707f389730987cbe0c89d9876b14c20fa0e929abbe159",
+   "usr/lib/alsa/cards/PMac.conf": "a7389aa90a114f9531b46565d6cf8916ac732262c682ad75bf9d3df239934ef5",
+   "usr/lib/alsa/cards/PMacToonie.conf": "7f4993a8b3fd08d01d23ce1b6475b6f9cdbccb893583b88f5fd95e86b448ae29",
+   "usr/lib/alsa/cards/RME9636.conf": "4c372e8777d554e4cf9b10ece78d967ef06daadaa0362d46468f927d9062ef5f",
+   "usr/lib/alsa/cards/RME9652.conf": "8a065a1bc0f7e9843e54fc098ccebb049dc85981d93f7e1a24db26f958f33339",
+   "usr/lib/alsa/cards/SI7018.conf": "26f64f56720925ff6dcb4689acd45b48da21798c0b5e976388e6798b96c11a7d",
+   "usr/lib/alsa/cards/SI7018/sndoc-mixer.alisp": "d4985a52bb40b87bdcc9648350a525da6339f22d06d0795b2627baff1ce49685",
+   "usr/lib/alsa/cards/SI7018/sndop-mixer.alisp": "bcac6ca821cf64871a5107c819c73237f86fecf1125dfd6febea96327d72b367",
+   "usr/lib/alsa/cards/TRID4DWAVENX.conf": "ef288816706d5013d91a213b54c46a38820e57e8f71863641c13854a347d7266",
+   "usr/lib/alsa/cards/USB-Audio.conf": "abe8ecddc6475da1c1217bc6825e51f0f2c81810d0bc4db7867bc04c3e845481",
+   "usr/lib/alsa/cards/VIA686A.conf": "13d828536619f7b9aa16d00b6d8231e5e26266aa417dec1c5f293c9d6263e5ce",
+   "usr/lib/alsa/cards/VIA8233.conf": "939fa6357a9e66704ddfa96ec938ca394b653346077f418f54e787d71381cb5f",
+   "usr/lib/alsa/cards/VIA8233A.conf": "6e764bac3030eb6c4f5915240c098713d1595ca78bbd0a57ca95874fa9a37efd",
+   "usr/lib/alsa/cards/VIA8237.conf": "0f0e315ee372cba39bfcbb4e4e244114dd77410129fb81cb606adbec9c9a28e1",
+   "usr/lib/alsa/cards/VX222.conf": "39f4fedef3fdab641b954608f8f5f2c1d3ed4c1bb919929286b87a668f586529",
+   "usr/lib/alsa/cards/VXPocket.conf": "c5d14491b5de612c7bbc69b4b5989fd1002d93f6fd6a3a672249951f9367a515",
+   "usr/lib/alsa/cards/VXPocket440.conf": "600ac09279191aded92809840171fdf6184663c6bc8e0c188df255862536e8e7",
+   "usr/lib/alsa/cards/YMF744.conf": "d024c523af4e2dbcf967e88b2101ce340bc8dd1c1fa5f5ef3746fffe4ec11d7f",
+   "usr/lib/alsa/cards/aliases.alisp": "1977a320f0525b61e33062c258737514af201c0159b5f7de475fa90da3622088",
+   "usr/lib/alsa/cards/aliases.conf": "7fc95eda5f9ce59da32f94bf98908f1a73e6824ab52a681fa465f8fad55e49fb",
+   "usr/lib/alsa/dmicarray.conf": "00cacd63106a3313cdaac9ec35e0fb21c8c2f8be1aba0cdb68d7198aa1c923ea",
+   "usr/lib/alsa/dmicarray_EVB_V0.conf": "b50979b06b67f96c72a87e571439083d733837be11baf6fbd1435f792072bd05",
+   "usr/lib/alsa/dmicarray_EVB_V1.conf": "00cacd63106a3313cdaac9ec35e0fb21c8c2f8be1aba0cdb68d7198aa1c923ea",
+   "usr/lib/alsa/dmixer.conf": "05c038ebeee032f2bf019aeab0ea245cfe943d9682c70eb498682c4b0d4a7de8",
+   "usr/lib/alsa/dmixer_48k.conf": "5f1bf37d790a4884141f24cbeb21483572bd72f4df5708a2bd95355bf3661d76",
+   "usr/lib/alsa/pcm/center_lfe.conf": "e0f1d7c2b3bdf6acf3736b008824bcd274c33998072b3a1a0c74426753e12cc1",
+   "usr/lib/alsa/pcm/default.conf": "ec4e9a2f87b3f68002b98d52ba978f001d8d4ef4abd2af27a9b3ad16f4fc4f6d",
+   "usr/lib/alsa/pcm/dmix.conf": "7518b62c28fa523623170910abd22d798e2c6093d575f45ab4804df2de1e1ecf",
+   "usr/lib/alsa/pcm/dpl.conf": "ccec7c194270433c2dcdf3622b2ef25e3197020da800662c6111ff8b8638f30b",
+   "usr/lib/alsa/pcm/dsnoop.conf": "63a9955882339c745bb4f7588ddcf685df4a909d9041ea09eb03720514e9f106",
+   "usr/lib/alsa/pcm/front.conf": "f89b6abc45ddf345cba76120a2c4d95078a7fa37a960ce163445a71b23d594bd",
+   "usr/lib/alsa/pcm/iec958.conf": "7bc676caeacf1e4e64b7d5c47ada8e7a1ee2ae61b973aa7b36821244e3b03da3",
+   "usr/lib/alsa/pcm/modem.conf": "c9ceedecf7a20b212c7ab641a3bf3f03a2b8a8720cb40c0547458e0f5f4024c5",
+   "usr/lib/alsa/pcm/rear.conf": "d4303cffe70f686507966660719f605049e2a8fbb38ed3773614da3fce026802",
+   "usr/lib/alsa/pcm/side.conf": "caf5ac243333775f9a56df77d1e4c0b47f8ec09e75a1b2f81207809b322a3d61",
+   "usr/lib/alsa/pcm/surround40.conf": "b9225ddc8b8c4fd904719b0620474553f78d225b4273e08a3449f7cff155be35",
+   "usr/lib/alsa/pcm/surround41.conf": "0d1ba5e6358e1ab03db4583e0396665dc00b7267a4d267fe9fd739131b2f8bdf",
+   "usr/lib/alsa/pcm/surround50.conf": "87e96a8046301ace9f2cd352a0941756104d73de499c35f5fce1e381e6e134f1",
+   "usr/lib/alsa/pcm/surround51.conf": "567c4823c5747bb48baf81f9b95530267779505f1b232cbec0fa67884db51767",
+   "usr/lib/alsa/pcm/surround71.conf": "e44b72c02867d8ddb13f32343e4d785b1f5f3e23b4b38fea3e10c55dedfdcf39",
+   "usr/lib/alsa/sndo-mixer.alisp": "29b2162fc2734803c6cef14cd75855ee0358bd31110bb42137dba054a2ddd5fb",
+   "usr/lib/ld-2.25.so": "a811d16857ad5292c37c4727e452c33b94acd63a15cf9a7e7f392b9d4f801e20",
+   "usr/lib/libasound.so.2.0.0": "9da75aee71ace209346dd25042e8adcdb4df50cba7828b1e06064af1bfca7036",
+   "usr/lib/libc-2.25.so": "e82cfb84d3ae37043654eddc750a01646ed450e00461c1360e7f1272815304d6",
+   "usr/lib/libclova_wifi_storage.so": "000866bd4c6fde485bc4fd7985012ddf825a715b4bd36c594e6d35d0708e203f",
+   "usr/lib/libcrypto.so.1.1": "11e1ce020a8121678aea2aed2588ab6f14d3de205f8010ce31222fb48dc5fa7f",
+   "usr/lib/libdl-2.25.so": "9f10e6f043bb1233ea279bbc32604ab1f0036bdc060a03efbbd8a1ed9c0c0505",
+   "usr/lib/libjson-c.so.4.0.0": "1bea263d674faea92bac355beac24f0250879c79c2752becc78f97ed7914f928",
+   "usr/lib/libm-2.25.so": "c0188f234f9b87698c49b973795d62c63334df133ffe63a9e1cb2754bca3d6d8",
+   "usr/lib/libmbedcrypto.so.2.7.5": "d6ddc1b2ce69441a28dd6a3e93ec6ef322513fa6d8f4b82b18d92c5a565f401b",
+   "usr/lib/libnl-3.so.200.22.0": "848084372ceaf41f8ff7b371b4613926598c97ae4ecda011110d4ad561a5926a",
+   "usr/lib/libnl-genl-3.so.200.22.0": "00c233525a2b14ef94134e030f1ff3f291aad76a651c7b61e8929651e54d8617",
+   "usr/lib/libnsl-2.25.so": "f588d6fe6f6ad63893c81f501b5c738b65d59f519e03ecd201164a8bef786e7b",
+   "usr/lib/libnss_dns-2.25.so": "7220bab9da890381391edd3eb0e084a0d2c5a69462e1dbe14146085ad2a2b29d",
+   "usr/lib/libnss_files-2.25.so": "5f14f4014060f01124505c836ae4bf30b14e346d07bea680e5e457cf5736d9d8",
+   "usr/lib/libpthread-2.25.so": "672427a82fabf5882dd7e83836affd2ec7aa0350d2b0d0b5b3bb028d98434eb0",
+   "usr/lib/libresolv-2.25.so": "436bf911dab0308b7b37c21eece5bbf855cdee4528c3fde8f4b238c19bd3793e",
+   "usr/lib/librt-2.25.so": "433787ef589697b347ba67ac5d2820a81161b6e6ba9bda745fdbe06977de907c",
+   "usr/lib/libssl.so.1.1": "23d1c3efca6e83b2a972f8d0db72831fb5c702c13be18ac1ad3b38b8f6a6ca7e",
+   "usr/lib/libusb-1.0.so.0.1.0": "93c20f6faa8161dfe84cf4df94b6e36c68846583913df941d852d456b6f86305",
+   "usr/lib/libuv.so.1.0.0": "ac799e0838011b5b28013230a325963f4fffb37354da64d1af0dd00220446420",
+   "usr/lib/modules/4.9.68/kernel/broadcom/wifi/dhd.ko": "cc2899039b04037b62369ca79d5836eb1451e8d9d0aece45fe051d5ce6698f80",
+   "usr/lib/modules/4.9.68/kernel/drivers/bluetooth/btqca.ko": "7d2e12410694adcc70a254c6d72f4fa9ecebcb864705463c4df24c5f28ee0af0",
+   "usr/lib/modules/4.9.68/kernel/drivers/bluetooth/hci_uart.ko": "c7a1399d3980be7ac28ed66e31fb1400485e21a64aa342f5dc06271e37add3bc",
+   "usr/lib/modules/4.9.68/kernel/fs/efivarfs/efivarfs.ko": "189086d894b0fe965da547de5284e2dab9a1ea9c119ef729cdb13f268f2939d5",
+   "usr/lib/modules/4.9.68/kernel/net/bridge/br_netfilter.ko": "7866063ae23d5b2d0d337f893ed503bd6180209cf8f559ef61aafc56f5c4dc6e",
+   "usr/lib/modules/4.9.68/kernel/sound/drivers/snd-aloop.ko": "a37082e16ecb324853f9fcce0551069a3355932d02caf638513ddc3206369e77",
+   "usr/lib/modules/4.9.68/modules.alias": "ac33eaba4f191a2fa3a8f0e201c5623a88e2859a25a79074e2044fa28005168b",
+   "usr/lib/modules/4.9.68/modules.alias.bin": "60e913aa711568efabcf2428c5a2e81794c8cd3f029161b5d4770372f287211c",
+   "usr/lib/modules/4.9.68/modules.builtin": "4b7c944911c8c86836631cd96890ab72b99237b0be239a72defb5c509cdfb3b8",
+   "usr/lib/modules/4.9.68/modules.builtin.bin": "c42cf49fb45fae3e4746fd61ddcd223a9922f9ef2f35d8f8b1b81e23431b3dec",
+   "usr/lib/modules/4.9.68/modules.dep": "473fd89200361228390eda9d4676d8f9a4f55a45dbbf0c3287feee5137a5f8e6",
+   "usr/lib/modules/4.9.68/modules.dep.bin": "5848a4b0661bf82ee9da9432d95602c094f331095f61708dcb7bae9f38af2efc",
+   "usr/lib/modules/4.9.68/modules.devname": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "usr/lib/modules/4.9.68/modules.order": "6919adb8d5a3881d0c4a68b8b01e206d427ee77e052144f98a634474852fd952",
+   "usr/lib/modules/4.9.68/modules.softdep": "ac2de753255c506934be29e69261f1485f51ee9cf9c2bf467bcc0c4cf95f8713",
+   "usr/lib/modules/4.9.68/modules.symbols": "9cc2d249ab1a6c11d1f4bb529e2bb2f09bf789833de293662934c67c245a67c2",
+   "usr/lib/modules/4.9.68/modules.symbols.bin": "d286d7437a878784d21c2eaa752bbe3b08a115a054215caeb74fce3268fa0435",
+   "usr/sbin/wpa_cli": "6172f6e67cb951d2a3a344b01f5a5ce6fa5cf976e285046f8e4681977d1cfb68",
+   "usr/sbin/wpa_supplicant": "5eb8b3a92438857fbace13b714cdaf91cd6671ca76a78cc96ff3e5ad01d36ac9",
+   "usr/share/udhcpc/default.script": "f9c7f03032e4451f49825c012b1a6f762158b20ce5ecbca07e9699bf0174b560"
+  }
+ },
+ "Tone": "72386d6d861409e1f10cd8a7519de14298edc51fbb3014da2910052b2f710941",
+ "Welcome": "92887f5c0224e0661cff2796247b4574e5fd3bdb9d53dbf1326831b53ace4421"
+}
