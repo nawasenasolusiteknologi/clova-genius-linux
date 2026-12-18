@@ -8,7 +8,7 @@ di CLI dan orchestrator, dan repo ini tidak membawa file firmware flashing.
 ## Clone dan siapkan (Pop!_OS x86_64)
 
 ```bash
-git clone https://github.com/nawasenateknologi/clova-genius-linux.git
+git clone https://github.com/nawasenasolusiteknologi/clova-genius-linux.git
 cd clova-genius-linux
 bash scripts/setup-popos.sh     # gcc aarch64, unzip, curl, iproute2
 bash scripts/build-linux.sh     # unduh Go bila perlu, unit test, build binary
