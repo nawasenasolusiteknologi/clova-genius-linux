@@ -639,13 +639,21 @@ func waitAndCatchUBoot(ctx context.Context, cb Callbacks) (usb.Transport, string
 
 	cb.progress("Menunggu U-Boot", 8, "Mencari Clova U-Boot (1B8E:C003) / RAM Linux RNDIS...")
 
+	// The U-Boot window is only ~3s, so the USB poll must stay fast.
+	// IsSSHReachable can block for over a second when nothing answers;
+	// checking it every pass starved the poll and missed the window on
+	// Linux. Check SSH at most once a second, poll USB every 50ms.
+	var lastSSHCheck time.Time
 	for time.Now().Before(deadline) {
 		if ctx.Err() != nil {
 			return nil, "", false, ctx.Err()
 		}
-		if netcfg.IsSSHReachable() {
-			cb.log("[USB] Sesi RAM Linux aktif terdeteksi di 192.168.77.1:22 — melanjutkan tanpa RAM Boot ulang!")
-			return nil, "", true, nil
+		if time.Since(lastSSHCheck) >= time.Second {
+			lastSSHCheck = time.Now()
+			if netcfg.IsSSHReachable() {
+				cb.log("[USB] Sesi RAM Linux aktif terdeteksi di 192.168.77.1:22 — melanjutkan tanpa RAM Boot ulang!")
+				return nil, "", true, nil
+			}
 		}
 
 		det := usb.DetectClovaDevices()
@@ -737,7 +745,7 @@ func waitAndCatchUBoot(ctx context.Context, cb Callbacks) (usb.Transport, string
 		select {
 		case <-ctx.Done():
 			return nil, "", false, ctx.Err()
-		case <-time.After(150 * time.Millisecond):
+		case <-time.After(50 * time.Millisecond):
 		}
 	}
 
