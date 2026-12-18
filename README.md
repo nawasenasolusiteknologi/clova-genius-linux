@@ -1,9 +1,11 @@
 # Clova Genius — Port Linux Tahap Aman
 
 Port Linux (CLI) dari installer [bapul-droid/clova-genius](https://github.com/bapul-droid/clova-genius)
-branch `release/universal-rc6.1` untuk Clova ON+ **NL-S300KRL**, tahap aman:
-**detect + test RAM boot read-only + backup + fresh-dryrun lokal, tanpa
-flash**. Mode `fresh`/`update`/`restore` dikunci di CLI dan orchestrator.
+branch `release/universal-rc6.1` untuk Clova ON+ **NL-S300KRL**:
+**detect + test RAM boot read-only + backup + fresh-dryrun/restore-dryrun
+lokal**, plus `fresh` dan `restore` di balik konfirmasi ketik eksplisit
+(`FLASH-CLOVA` / `RESTORE-CLOVA`). Mode `update`/`configure`/`ssh-access`
+tetap dikunci.
 Decode MP3 bunyi boot di Linux memakai decoder pure-Go, menggantikan
 PowerShell/MediaFoundation di Windows.
 
@@ -56,6 +58,35 @@ host-side lulus. Ini tidak terhubung ke Clova dan tidak menulis apa pun:
 
 Kirim `log-fresh-dryrun.txt` untuk ditinjau sebelum fresh install dibuka.
 Folder backup tetap jangan diunggah ke mana pun.
+
+Validasi jalur pulang juga bisa lokal:
+
+```bash
+./clova-installer-linux -cli -action restore-dryrun -backup-dir ./backups 2>&1 | tee log-restore-dryrun.txt
+```
+
+## Fresh Install (menulis NAND)
+
+Hanya setelah fresh-dryrun dan restore-dryrun lulus pada backup unit yang
+sama. Password Wi-Fi diminta interaktif dan tidak ditampilkan; proses
+meminta mengetik `FLASH-CLOVA` sebelum apa pun ditulis. Backup penuh baru
+dibuat dan diverifikasi dulu di sesi yang sama.
+
+```bash
+sudo ./clova-installer-linux -cli -action fresh -ssid "SSID-2.4GHz" -wake alexa -backup-dir ./backups 2>&1 | tee log-fresh.txt
+# opsional SSH: tambah -ssh-pubkey ~/.ssh/id_ed25519.pub
+```
+
+Urutan colok sama seperti test-ramboot: adaptor daya dicabut, jalankan
+perintah sampai menunggu U-Boot, colok kabel USB data langsung tanpa hub,
+jangan tahan tombol apa pun. Jangan cabut kabel/daya selama proses.
+
+Restore Original (kembali ke firmware pabrik dari backup unit yang sama)
+meminta mengetik `RESTORE-CLOVA`:
+
+```bash
+sudo ./clova-installer-linux -cli -action restore -backup-dir ./backups/clova-full-backup-YYYYMMDD-HHMMSS 2>&1 | tee log-restore.txt
+```
 
 ## Langkah 1 — detect (tanpa menyentuh perangkat)
 

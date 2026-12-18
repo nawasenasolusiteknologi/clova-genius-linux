@@ -79,6 +79,10 @@ type JobOptions struct {
 	BackupDir        string
 	RestoreBackupDir string
 	UserCfg          sshflash.UserConfig
+	// WriteConfirmed is set by the CLI only after the operator typed the
+	// exact confirmation phrase for a NAND-writing mode. The GUI never
+	// sets it, so write modes stay unreachable from any other caller.
+	WriteConfirmed bool
 }
 
 type Callbacks struct {
@@ -281,14 +285,16 @@ func firmwareArtifacts(fwDir string, mode OperationMode) (required []string, roo
 // 4. Verify hardware model (Amlogic AXG Clova ON+) & exact mtd0..3 layout
 // 5. Execute requested operation (Fresh Install with mandatory backup, Update, Configure, Restore, or Backup Only)
 func Run(ctx context.Context, opts JobOptions, cb Callbacks) error {
-	// Safe-stage Linux build (RC6.1 branch): NAND-writing modes are
-	// hard-blocked at the orchestrator layer, not just hidden in the CLI.
-	// Remove this gate only after fresh-dryrun passes on the target unit,
-	// restore is ready, and the owner gives separate explicit approval.
+	// NAND-writing modes need the CLI's typed confirmation; update,
+	// configure, and ssh-access stay locked in this build entirely.
 	switch opts.Mode {
 	case ModeTestRAMBootOnly, ModeBackupOnly:
+	case ModeFreshInstall, ModeRestoreBackup:
+		if !opts.WriteConfirmed {
+			return fmt.Errorf("mode tulis NAND memerlukan konfirmasi ketik eksplisit dari CLI")
+		}
 	default:
-		return fmt.Errorf("mode operasi ini dikunci di build tahap aman (hanya test-ramboot, backup, dan fresh-dryrun lokal yang diizinkan)")
+		return fmt.Errorf("mode operasi ini dikunci di build ini (update/configure/ssh-access belum dibuka)")
 	}
 	if opts.Mode == ModeFreshInstall {
 		if err := sshflash.ValidateFresh(opts.UserCfg); err != nil {

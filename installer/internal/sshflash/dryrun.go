@@ -1,7 +1,10 @@
 package sshflash
 
 import (
+	"archive/tar"
+	"compress/gzip"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"sort"
@@ -85,4 +88,74 @@ func resolveDryRunBackupDir(dir string) (string, error) {
 	default:
 		return "", fmt.Errorf("ada %d folder backup di %s; tunjuk satu folder spesifik dengan -backup-dir", len(found), dir)
 	}
+}
+
+// RestoreDryRunReport is the result of validating a backup folder for
+// Restore Original locally, without touching any device.
+type RestoreDryRunReport struct {
+	BackupDir   string
+	BackupFiles int
+	HasIdentity bool
+	TarEntries  int
+	TarBytes    int64
+	HasWorkdir  bool
+	HasInit     bool
+}
+
+// DryRunRestore runs every host-side gate RestoreOriginalFirmware applies
+// before connecting: folder resolution, SHA256 verification of the whole
+// backup, system archive presence in the manifest, and a full scan of the
+// archive for unsafe paths. The mtd2 identity match itself needs the
+// device and still happens inside the real restore.
+func DryRunRestore(backupDir string) (*RestoreDryRunReport, error) {
+	dir, err := ResolveRestoreBackupDir(backupDir)
+	if err != nil {
+		return nil, err
+	}
+	sums, err := VerifySHA256SumsFile(dir, "SHA256SUMS.txt")
+	if err != nil {
+		return nil, fmt.Errorf("verifikasi integritas backup gagal: %w", err)
+	}
+	if len(sums[system121]) != 64 {
+		return nil, fmt.Errorf("arsip sistem tidak terverifikasi di SHA256SUMS.txt")
+	}
+	rep := &RestoreDryRunReport{BackupDir: dir, BackupFiles: len(sums)}
+	_, rep.HasIdentity = sums["mtd2-ecc.bin"]
+
+	f, err := os.Open(filepath.Join(dir, system121))
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	gz, err := gzip.NewReader(f)
+	if err != nil {
+		return nil, fmt.Errorf("arsip sistem bukan gzip valid: %w", err)
+	}
+	defer gz.Close()
+	tr := tar.NewReader(gz)
+	for {
+		h, err := tr.Next()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return nil, fmt.Errorf("arsip sistem rusak: %w", err)
+		}
+		name := strings.TrimPrefix(h.Name, "./")
+		if strings.HasPrefix(name, "/") || strings.Contains(name, "../") || name == ".." {
+			return nil, fmt.Errorf("arsip sistem memuat path tidak aman: %s", h.Name)
+		}
+		rep.TarEntries++
+		rep.TarBytes += h.Size
+		if strings.HasPrefix(name, "system/workdir/") {
+			rep.HasWorkdir = true
+		}
+		if strings.HasPrefix(name, "etc/init.d/") {
+			rep.HasInit = true
+		}
+	}
+	if rep.TarEntries == 0 {
+		return nil, fmt.Errorf("arsip sistem kosong")
+	}
+	return rep, nil
 }

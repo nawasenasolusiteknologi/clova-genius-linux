@@ -1,10 +1,14 @@
 package main
 
 import (
+	"bufio"
 	"context"
 	"flag"
 	"fmt"
 	"os"
+	"strings"
+
+	"golang.org/x/term"
 	"path/filepath"
 	"runtime"
 	"sort"
@@ -65,7 +69,8 @@ func main() {
 	bakDir := flag.String("backup-dir", "", "Folder backup / restore")
 	lanIP := flag.String("ip", "", "IP Clova di LAN (untuk -action lan-status)")
 	sshKey := flag.String("ssh-key", "", "Path SSH private key (untuk -action lan-status)")
-	wake := flag.String("wake", "", "Wake word untuk fresh-dryrun: alexa | jarvis")
+	wake := flag.String("wake", "", "Wake word: alexa | jarvis")
+	sshPub := flag.String("ssh-pubkey", "", "Path public key Ed25519 (.pub) untuk mengaktifkan SSH setelah fresh")
 	flag.Parse()
 
 	baseDir := resolveBaseDir()
@@ -95,8 +100,8 @@ func main() {
 		fmt.Println("Catatan: detect hanya membaca sysfs. Untuk test-ramboot/backup jalankan dengan sudo (atau pasang udev rule).")
 		return
 	}
-	if *action == "fresh" || *action == "update" || *action == "restore" || *action == "configure" || *action == "ssh-access" {
-		fmt.Fprintf(os.Stderr, "DITOLAK: aksi %q dikunci di build Linux tahap aman ini. Yang diizinkan: detect, test-ramboot, backup, fresh-dryrun. Flash baru dibuka setelah dry-run lulus, restore siap, dan ada persetujuan eksplisit terpisah.\n", *action)
+	if *action == "update" || *action == "configure" || *action == "ssh-access" {
+		fmt.Fprintf(os.Stderr, "DITOLAK: aksi %q dikunci di build ini. Yang diizinkan: detect, test-ramboot, backup, fresh-dryrun, restore-dryrun, fresh, restore.\n", *action)
 		os.Exit(2)
 	}
 	if *action == "fresh-dryrun" {
@@ -146,9 +151,78 @@ func main() {
 		return
 	}
 
+	if *action == "restore-dryrun" {
+		rep, err := sshflash.DryRunRestore(*bakDir)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "RESTORE-DRYRUN GAGAL: %v\n", err)
+			os.Exit(1)
+		}
+		fmt.Println("[DRYRUN] Validasi Restore Original lokal LULUS (tanpa menyentuh perangkat).")
+		fmt.Println("[DRYRUN] Folder backup:", rep.BackupDir)
+		fmt.Printf("[DRYRUN] Verifikasi SHA256 backup: %d file OK, identitas mtd2 tersedia: %v\n", rep.BackupFiles, rep.HasIdentity)
+		fmt.Printf("[DRYRUN] Arsip sistem: %d entri, %.1f MiB, vendor workdir: %v, init scripts: %v\n",
+			rep.TarEntries, float64(rep.TarBytes)/1048576, rep.HasWorkdir, rep.HasInit)
+		fmt.Println("[DRYRUN] Pencocokan identitas mtd2 dengan unit tetap dilakukan di dalam restore asli.")
+		return
+	}
+
 	dir := *bakDir
 	if dir == "" {
 		dir = filepath.Join(baseDir, "backups")
+	}
+	writeConfirmed := false
+	userCfg := sshflash.UserConfig{WiFiSSID: *ssid, WiFiPassword: *pass, WakeWord: *wake}
+	if *action == "fresh" {
+		if userCfg.WiFiSSID == "" {
+			fmt.Fprintln(os.Stderr, "DITOLAK: fresh memerlukan -ssid (Wi-Fi 2.4 GHz).")
+			os.Exit(2)
+		}
+		if userCfg.WiFiPassword == "" {
+			fmt.Print("Password Wi-Fi (tidak ditampilkan): ")
+			pw, err := term.ReadPassword(int(os.Stdin.Fd()))
+			fmt.Println()
+			if err != nil {
+				fmt.Fprintf(os.Stderr, "gagal membaca password: %v\n", err)
+				os.Exit(1)
+			}
+			userCfg.WiFiPassword = string(pw)
+		}
+		if *sshPub != "" {
+			key, err := os.ReadFile(*sshPub)
+			if err != nil {
+				fmt.Fprintf(os.Stderr, "gagal membaca public key: %v\n", err)
+				os.Exit(1)
+			}
+			userCfg.EnableSSH = true
+			userCfg.SSHPublicKey = strings.TrimSpace(string(key))
+		}
+		if err := sshflash.ValidateFresh(userCfg); err != nil {
+			fmt.Fprintf(os.Stderr, "DITOLAK: %v\n", err)
+			os.Exit(2)
+		}
+		fmt.Println("PERINGATAN: Fresh Install akan MENGHAPUS sistem lama di mtd1 dan memasang Clova Xiaozhi Edition v1.2.1.")
+		fmt.Println("Backup penuh baru dibuat dan diverifikasi dulu di sesi yang sama; bootloader/identitas tidak disentuh.")
+		fmt.Println("Jangan cabut kabel USB / daya selama proses. Bila terputus setelah wipe, gunakan action restore.")
+		fmt.Printf("SSID: %s | wake word: %s | SSH: %v | folder backup: %s\n", userCfg.WiFiSSID, userCfg.WakeWord, userCfg.EnableSSH, dir)
+		if !confirmPhrase("FLASH-CLOVA") {
+			fmt.Fprintln(os.Stderr, "Dibatalkan: frasa konfirmasi tidak cocok. Tidak ada yang ditulis.")
+			os.Exit(2)
+		}
+		writeConfirmed = true
+	}
+	if *action == "restore" {
+		if *bakDir == "" {
+			fmt.Fprintln(os.Stderr, "DITOLAK: restore memerlukan -backup-dir folder backup unit ini.")
+			os.Exit(2)
+		}
+		fmt.Println("PERINGATAN: Restore akan MENGHAPUS sistem di mtd1 dan mengembalikan firmware pabrik dari backup.")
+		fmt.Println("Gunakan hanya backup milik unit yang sama. Jangan cabut kabel USB / daya selama proses.")
+		fmt.Println("Folder backup:", *bakDir)
+		if !confirmPhrase("RESTORE-CLOVA") {
+			fmt.Fprintln(os.Stderr, "Dibatalkan: frasa konfirmasi tidak cocok. Tidak ada yang ditulis.")
+			os.Exit(2)
+		}
+		writeConfirmed = true
 	}
 	var mode orchestrator.OperationMode
 	switch *action {
@@ -156,6 +230,10 @@ func main() {
 		mode = orchestrator.ModeTestRAMBootOnly
 	case "backup":
 		mode = orchestrator.ModeBackupOnly
+	case "fresh":
+		mode = orchestrator.ModeFreshInstall
+	case "restore":
+		mode = orchestrator.ModeRestoreBackup
 	default:
 		fmt.Fprintf(os.Stderr, "Aksi tidak dikenal: %s\n", *action)
 		os.Exit(2)
@@ -166,10 +244,8 @@ func main() {
 		BaseDir:          baseDir,
 		BackupDir:        dir,
 		RestoreBackupDir: dir,
-		UserCfg: sshflash.UserConfig{
-			WiFiSSID:     *ssid,
-			WiFiPassword: *pass,
-		},
+		UserCfg:          userCfg,
+		WriteConfirmed:   writeConfirmed,
 	}, orchestrator.Callbacks{
 		Log:      func(msg string) { fmt.Println(msg) },
 		Progress: func(stage string, pct int, detail string) { fmt.Printf("[%s] %3d%% %s\n", stage, pct, detail) },
@@ -178,4 +254,12 @@ func main() {
 		fmt.Fprintf(os.Stderr, "GAGAL: %v\n", err)
 		os.Exit(1)
 	}
+}
+
+// confirmPhrase requires the operator to type the exact phrase before any
+// NAND-writing mode runs. Anything else cancels with nothing written.
+func confirmPhrase(phrase string) bool {
+	fmt.Printf("Ketik %s untuk melanjutkan: ", phrase)
+	line, err := bufio.NewReader(os.Stdin).ReadString('\n')
+	return err == nil && strings.TrimSpace(line) == phrase
 }

@@ -7,4 +7,7 @@ require (
 	golang.org/x/sys v0.29.0
 )
 
-require github.com/hajimehoshi/go-mp3 v0.3.4
+require (
+	github.com/hajimehoshi/go-mp3 v0.3.4
+	golang.org/x/term v0.28.0
+)
