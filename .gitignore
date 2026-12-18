@@ -1,0 +1,9 @@
+# Hasil build & unduhan lokal — jangan commit
+/clova-installer-linux
+/firmware/
+/.cache/
+/.tools/
+/backups/
+*.zip
+log*.txt
+installer/internal/sshflash/assets/clova-nand-tool-arm64

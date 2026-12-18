@@ -1,0 +1,2 @@
+# Clova ON+ (NL-S300KRL) U-Boot USB burn mode — akses usbfs untuk user login
+SUBSYSTEM=="usb", ATTR{idVendor}=="1b8e", ATTR{idProduct}=="c003", MODE="0660", GROUP="plugdev", TAG+="uaccess"
